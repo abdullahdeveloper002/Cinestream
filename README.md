@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CineStream — streaming landing page
 
-## Getting Started
-
-First, run the development server:
+A Next.js (App Router, JavaScript) build of the CineStream landing page:
+dark "cinema" surfaces, lemon accents, a bent-screen hero carousel and
+choreographed motion throughout.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Concern        | Library |
+| -------------- | ------- |
+| Framework      | Next.js 16 (App Router, Turbopack) |
+| Styling        | Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`) |
+| Motion         | Framer Motion (layout, gestures, scroll, variants) |
+| Smooth scroll  | Lenis |
+| Icons          | lucide-react (+ hand-drawn brand marks, Lucide dropped them) |
+| Utilities      | clsx + tailwind-merge (`cn`) |
+| Font           | Outfit via `next/font` (self-hosted, Gilroy-like geometric) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Folder structure (module-based)
 
-## Learn More
+```
+src/
+├─ app/                     # routing only: layout, page, global tokens
+├─ modules/                 # one folder per page feature, self-contained
+│  ├─ intro/                #  splash → logo flight → unlock (context + overlay)
+│  ├─ navbar/               #  NavPill, search, mobile menu, sticky glass bar
+│  ├─ hero/                 #  headline + bent-screen CurvedCarousel
+│  ├─ features/             #  "Whats different?" cards with guide lines
+│  ├─ taste/                #  coverflow carousel + pill pagination
+│  ├─ production/           #  "Video Production Platform" split section
+│  ├─ popular/              #  grow-from-dot tabs + scroll-linked poster rows
+│  ├─ plans/                #  pricing tiers + monthly/yearly toggle
+│  ├─ devices/              #  "watch on every screen" TV + phone showcase
+│  ├─ faq/                  #  accordion + support card
+│  ├─ newsletter/           #  curved lemon CTA + subscribe form
+│  └─ footer/
+│     ├─ components/
+│     ├─ data/              #  copy & content live next to the feature
+│     ├─ hooks/  lib/       #  feature-only logic (when needed)
+│     └─ index.js           #  public API: import from "@/modules/<name>"
+└─ shared/                  # reusable, feature-agnostic building blocks
+   ├─ components/  (ui, motion, shape, decor, icons, brand)
+   ├─ hooks/       (useCarousel, useElementSize, useMediaQuery)
+   ├─ lib/         (cn, motion tokens, curved-shape geometry)
+   ├─ providers/   (SmoothScroll, Motion)
+   ├─ data/media.js  # single image registry
+   └─ config/site.js
+```
 
-To learn more about Next.js, take a look at the following resources:
+Rule of thumb: **modules may import from `shared`, never from each other's
+internals** — only through a module's `index.js` (e.g. navbar uses
+`@/modules/intro`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Design system
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Colour**: `ink #0E0F12` (page), `surface #1C1D20` / `surface-2` (cards),
+  `lemon #FCF6A1` (brand accent), `olive #77723F` (icon tiles).
+- **Themes**: dark (default) and light, switched by `ThemeToggle` (navbar,
+  sticky bar, mobile menu). The choice is saved, applied before first paint
+  and revealed with a circular View Transition. Components use semantic
+  tokens only (`canvas`, `surface`, `surface-2`, `fg`, `accent`, `tile`,
+  `lemon`). `ink` and `white` are reserved for text on lemon and on photos.
+- **Type scale**: `text-display`, `text-title`, `text-heading`, `text-lead`,
+  `text-body`, `text-small`, `text-caption` (fluid `@theme` tokens, also
+  registered with tailwind-merge in `shared/lib/cn.js`).
+- **Brand**: the cursor triangle is the logo mark (`BrandMark`) and the
+  favicon (`app/icon.svg`, `favicon.ico`, `apple-icon.png`).
+- **Spacing & shape**: every content section uses the `section-y` rhythm.
+  Content follows a heading at `mt-10 md:mt-14`. Cards use `rounded-card`
+  (1.75rem); the lemon panels use the curved surface.
+- **Shape language**: the "bent screen". `shared/lib/shapes.js` builds a
+  rounded-rect SVG path whose edges bow downward. `CurvedSurface` applies it
+  as a `clip-path` and spring-animates the bow. The hero and coverflow apply
+  the same arc to whole carousels (shear + lift per slot).
+- **Motion tokens** (`shared/lib/motion.js`): one easing family
+  (`EASE_OUT` / `EASE_IN_OUT`), shared springs, `fadeUp`, and a common
+  viewport config. Choreography mirrors the reference video:
+  - `RevealText`: headlines brighten word by word (blur → sharp).
+  - `GrowPill`: pills (nav, buttons, tabs, email field) start as a dot,
+    pop to a circle, then stretch open from the centre.
+  - `TypeText` / `useTypewriter`: button labels, the footer wordmark and
+    the email placeholder type themselves in once their pill is open.
+  - **Bubble hover** (`bubble` utility in `globals.css`): every button
+    fills from the middle of its bottom edge with a bubble that floods the
+    pill and drains back down on leave. Variants set `--bubble-fill`.
+    Hover-capable pointers only; keyboard focus shows the same fill.
+- **Accessibility**: keyboard-operable carousels (← →), ARIA tablist with
+  roving focus, live regions for slide changes, visible focus rings,
+  `prefers-reduced-motion` honoured (Framer `MotionConfig`, Lenis disabled,
+  scroll-linked drift disabled, intro skipped).
 
-## Deploy on Vercel
+## Swapping in real artwork
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Placeholder photography (Unsplash, via picsum.photos) lives in
+`public/media`. Every image is referenced through
+`src/shared/data/media.js`, so replace files or paths there and every
+section updates.
