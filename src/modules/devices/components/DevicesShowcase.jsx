@@ -35,7 +35,7 @@ export function DevicesShowcase() {
         >
           <Image
         data-fade
-            src={MEDIA.wide.neonCity}
+            src={MEDIA.wide.market}
             alt="A neon city at night playing on a smart TV"
             fill
             sizes="(min-width: 1024px) 40vw, 90vw"
@@ -66,7 +66,7 @@ export function DevicesShowcase() {
         className="absolute bottom-0 right-0 w-[29%] min-w-[7.5rem]"
       >
         <div className="relative aspect-[9/18.5] overflow-hidden rounded-[1.6rem] border-[5px] border-surface-2 bg-ink text-white shadow-[0_30px_70px_-20px_rgb(var(--c-shadow))]">
-          <Image data-fade src={MEDIA.tall.walker} alt="" fill sizes="12rem" className="object-cover" />
+          <Image data-fade src={MEDIA.tall.rainyHood} alt="" fill sizes="12rem" className="object-cover" />
           <span aria-hidden className="absolute left-1/2 top-2 h-1.5 w-1/3 -translate-x-1/2 rounded-full bg-black/70" />
           <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-2xl bg-black/55 p-2 backdrop-blur-md">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-lemon text-ink">

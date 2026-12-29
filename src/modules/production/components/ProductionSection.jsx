@@ -9,7 +9,6 @@ import { VIEWPORT } from "@/shared/lib/motion";
 import { MEDIA } from "@/shared/data/media";
 import { useSmoothScroll } from "@/shared/providers/SmoothScrollProvider";
 import { ProductionMedia } from "./ProductionMedia";
-import { WaveOutline } from "./WaveOutline";
 
 const TITLE = [{ text: "Video Production" }, { br: true }, { text: "Platform" }];
 
@@ -19,7 +18,7 @@ const TITLE = [{ text: "Video Production" }, { br: true }, { text: "Platform" }]
  *        from 1.15× to its final size
  *   0.6  paragraph fades in, word by word
  *   0.75 image rises out of a mask line at its own bottom edge
- *   0.9  "Play Now" grows dot → circle → pill; wave ornament fades in
+ *   0.9  "Play Now" grows dot → circle → pill
  */
 export function ProductionSection() {
   const { scrollTo } = useSmoothScroll();
@@ -53,7 +52,7 @@ export function ProductionSection() {
             className="relative mt-5 max-w-[27rem] text-lead text-fg/75 md:mt-6"
           />
 
-          <div className="relative mt-8 flex items-center gap-8 md:mt-10">
+          <div className="relative mt-8 md:mt-10">
             <GrowButton
               label="Play Now"
               icon={ArrowRight}
@@ -62,11 +61,10 @@ export function ProductionSection() {
               onClick={() => scrollTo("#popular")}
               buttonClassName="h-14 px-7"
             />
-            <WaveOutline className="hidden sm:block" />
           </div>
         </div>
 
-        <ProductionMedia src={MEDIA.wide.camera} />
+        <ProductionMedia src={MEDIA.wide.enchantedPages} />
       </div>
     </section>
   );

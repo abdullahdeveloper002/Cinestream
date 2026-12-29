@@ -1,45 +1,62 @@
 /**
  * Central image registry. Every image in the UI resolves through here, so
- * swapping the placeholder photography for real key art is a one-file change.
+ * swapping the artwork for real key art is a one-file change.
  *
- * Placeholder photos: Unsplash photographers via picsum.photos (free licence).
+ * Artwork: David Revoy, "Pepper&Carrot" (https://www.peppercarrot.com),
+ * licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+ * Cropped and resized for this site. The credit is shown in the footer.
  */
+export const MEDIA_CREDIT = {
+  author: "David Revoy",
+  work: "Pepper&Carrot",
+  workUrl: "https://www.peppercarrot.com",
+  license: "CC BY 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+};
+
+const src = (name) => `/media/${name}.jpg`;
+
 export const MEDIA = {
+  /** 16:9 key art: hero slides and the devices TV. */
   wide: {
-    concert: "/media/wide-158.jpg",
-    goldenField: "/media/wide-65.jpg",
-    dunes: "/media/wide-184.jpg",
-    neonCity: "/media/wide-274.jpg",
-    fogRoad: "/media/wide-220.jpg",
-    bridge: "/media/wide-84.jpg",
-    camera: "/media/wide-250.jpg",
+    skyRiders: src("sky-riders"),
+    intoTheGreen: src("into-the-green"),
+    dragonsHoard: src("dragons-hoard"),
+    cityOfRain: src("city-of-rain"),
+    lanternNight: src("lantern-night"),
+    autumnRendezvous: src("autumn-rendezvous"),
+    market: src("the-market"),
+    /** 16:10, production section. */
+    enchantedPages: src("enchanted-pages"),
   },
+  /** 2:3 posters: taste carousel and the devices phone. */
   tall: {
-    sunglasses: "/media/tall-64.jpg",
-    hiker: "/media/tall-177.jpg",
-    leopard: "/media/tall-219.jpg",
-    harbour: "/media/tall-211.jpg",
-    clouds: "/media/tall-54.jpg",
-    bench: "/media/tall-129.jpg",
-    shore: "/media/tall-203.jpg",
-    walker: "/media/tall-22.jpg",
+    skyIsland: src("sky-island"),
+    emberQueen: src("ember-queen"),
+    lotusLake: src("lotus-lake"),
+    hoodedWanderer: src("hooded-wanderer"),
+    crownOfKomona: src("crown-of-komona"),
+    springPages: src("spring-pages"),
+    nightFlight: src("night-flight"),
+    rainyHood: src("rainy-hood"),
   },
+  /** 1:1 tiles: popular shows grid. */
   square: {
-    cars: "/media/sq-133.jpg",
-    puppy: "/media/sq-237.jpg",
-    sunset: "/media/sq-110.jpg",
-    hills: "/media/sq-287.jpg",
-    peaks: "/media/sq-29.jpg",
-    gamepad: "/media/sq-96.jpg",
-    blossom: "/media/sq-106.jpg",
-    pier: "/media/sq-77.jpg",
-    desert: "/media/sq-27.jpg",
-    waterfall: "/media/sq-15.jpg",
-    petunia: "/media/sq-152.jpg",
-    forest: "/media/sq-28.jpg",
-    camera: "/media/sq-250.jpg",
-    filmCam: "/media/sq-91.jpg",
-    trail: "/media/sq-17.jpg",
-    sneakers: "/media/sq-103.jpg",
+    rainbowBroom: src("rainbow-broom"),
+    holidayGlow: src("holiday-glow"),
+    forestRun: src("forest-run"),
+    alleyCats: src("alley-cats"),
+    heartBalloons: src("heart-balloons"),
+    pepper: src("pepper"),
+    lanternWell: src("lantern-well"),
+    sunsetTemple: src("sunset-temple"),
+    dragonRider: src("dragon-rider"),
+    waterfall: src("waterfall"),
+    dawn: src("dawn"),
+    winterFairies: src("winter-fairies"),
+    spookyHouse: src("spooky-house"),
+    sleepingDragon: src("sleeping-dragon"),
+    cozy: src("cozy"),
+    rabbitHole: src("rabbit-hole"),
   },
 };
