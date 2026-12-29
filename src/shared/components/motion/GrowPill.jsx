@@ -45,7 +45,7 @@ export function GrowPill({
   return (
     <div
       ref={outerRef}
-      className={cn("flex justify-center", mode === "fill" && "w-full", outerClassName)}
+      className={cn("flex justify-center", mode === "fill" && "w-full min-w-0", outerClassName)}
       // reserve the final footprint so neighbours never shift while it grows
       style={mode === "hug" && ready ? { width: content.width } : undefined}
     >
@@ -68,7 +68,12 @@ export function GrowPill({
         onAnimationComplete={() => {
           if (open) setGrown(true);
         }}
-        className={cn("relative shrink-0 overflow-hidden", className)}
+        className={cn(
+          "relative shrink-0 overflow-hidden",
+          // never let the measured px width hold the parent open when it shrinks
+          mode === "fill" && "max-w-full",
+          className
+        )}
       >
         <div ref={contentRef} className={cn(mode === "hug" ? "w-max" : "w-full", contentClassName)}>
           {children}

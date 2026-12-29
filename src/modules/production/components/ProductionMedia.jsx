@@ -19,7 +19,7 @@ export function ProductionMedia({ src }) {
   return (
     <figure ref={ref} className="group relative aspect-[16/10] w-full overflow-hidden rounded-card">
       <motion.div
-        className="absolute inset-0 overflow-hidden rounded-card bg-[#e9773b]"
+        className="absolute inset-0 overflow-hidden rounded-card bg-surface"
         initial={{ y: "100%" }}
         animate={{ y: inView ? "0%" : "100%" }}
         transition={{ duration: 1.05, ease: EASE_OUT, delay: RISE_DELAY }}
@@ -27,13 +27,13 @@ export function ProductionMedia({ src }) {
         <Image
         data-fade
           src={src}
-          alt="A vintage film camera on a warm studio set"
+          alt="A young witch and her cat reading a glowing spellbook in a night forest"
           fill
           sizes="(min-width: 1024px) 55vw, 100vw"
           className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.04]"
         />
-        {/* warm orange grade to match the reference art direction */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(240,138,60,0.45),rgba(233,118,58,0.15)_55%,rgba(0,0,0,0.25))] mix-blend-multiply" />
+        {/* soft vignette so the caption stays readable over the artwork */}
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent" />
 
         <motion.figcaption
           initial={{ opacity: 0 }}

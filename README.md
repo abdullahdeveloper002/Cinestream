@@ -98,7 +98,10 @@ internals** — only through a module's `index.js` (e.g. navbar uses
 
 ## Swapping in real artwork
 
-Placeholder photography (Unsplash, via picsum.photos) lives in
-`public/media`. Every image is referenced through
+The artwork in `public/media` is from David Revoy's
+[Pepper&Carrot](https://www.peppercarrot.com), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It has been
+cropped and resized for each slot (16:9 hero, 2:3 posters, 1:1 tiles), and
+the required credit is shown in the footer (`MEDIA_CREDIT`). Every image is referenced through
 `src/shared/data/media.js`, so replace files or paths there and every
 section updates.

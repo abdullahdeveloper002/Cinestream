@@ -36,7 +36,7 @@ export function DevicesShowcase() {
           <Image
         data-fade
             src={MEDIA.wide.market}
-            alt="A neon city at night playing on a smart TV"
+            alt="A lively fantasy market playing on a smart TV"
             fill
             sizes="(min-width: 1024px) 40vw, 90vw"
             className="object-cover"

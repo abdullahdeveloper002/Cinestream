@@ -38,22 +38,21 @@ export function ShowCard({ show, lit, delay = 0 }) {
         )}
       />
 
-      {/* hover details */}
-      <div className="absolute inset-0 flex items-end bg-linear-to-t from-black/80 via-black/10 to-transparent p-4 text-white opacity-0 transition-opacity duration-500 group-focus-within/card:opacity-100 group-hover/card:opacity-100 md:p-5">
-        <div className="flex w-full translate-y-3 items-end justify-between gap-2 transition-transform duration-500 ease-out-expo group-hover/card:translate-y-0">
-          <div className="min-w-0">
-            <h3 className="truncate text-body font-semibold md:text-lead">{show.title}</h3>
-            <p className="text-caption text-white/70">
-              {show.genre} · {show.year}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label={`Play ${show.title}`}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lemon text-ink md:size-10"
-          >
-            <Play className="size-3.5 translate-x-px fill-current" />
-          </button>
+      {/* hover: centred play disc + caption */}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-black/10 text-white opacity-0 transition-opacity duration-500 group-focus-within/card:opacity-100 group-hover/card:opacity-100">
+        <button
+          type="button"
+          aria-label={`Play ${show.title}`}
+          className="absolute left-1/2 top-[44%] flex size-14 -translate-x-1/2 -translate-y-1/2 scale-50 items-center justify-center rounded-full bg-lemon text-ink opacity-0 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.6)] ring-[6px] ring-lemon/25 transition-[transform,opacity] duration-500 ease-out-expo group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:scale-100 group-hover/card:opacity-100 md:size-16"
+        >
+          <Play aria-hidden className="size-5 translate-x-0.5 fill-current md:size-6" />
+        </button>
+
+        <div className="absolute inset-x-4 bottom-4 translate-y-3 text-center transition-transform duration-500 ease-out-expo group-hover/card:translate-y-0 md:inset-x-5 md:bottom-5">
+          <h3 className="truncate text-body font-semibold md:text-lead">{show.title}</h3>
+          <p className="mt-0.5 text-caption text-white/70">
+            {show.genre} · {show.year}
+          </p>
         </div>
       </div>
     </motion.article>

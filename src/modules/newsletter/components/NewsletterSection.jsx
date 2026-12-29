@@ -48,7 +48,7 @@ export function NewsletterSection() {
               stagger={0.045}
               className="max-w-[24ch] text-title font-bold lg:max-w-none"
             />
-            <div className="mt-6 grid items-center gap-8 md:mt-8 lg:grid-cols-[1fr_minmax(0,27rem)] lg:gap-10">
+            <div className="mt-6 grid grid-cols-1 items-center gap-8 md:mt-8 lg:grid-cols-[1fr_minmax(0,27rem)] lg:gap-10">
               <RevealText
                 as="p"
                 text="A film production company that specializes in creating visually stunning and impactful content."

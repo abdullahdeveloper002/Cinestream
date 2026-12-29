@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Hand } from "lucide-react";
 import { EASE_OUT, SPRING } from "@/shared/lib/motion";
 import { circularOffset } from "@/shared/lib/shapes";
 import { useCarousel } from "@/shared/hooks/useCarousel";
@@ -36,10 +36,14 @@ export function CoverflowCarousel({ items, initialIndex = 0 }) {
 
   const { width, height, spacing } = coverflowMetrics(stageWidth || 1200);
 
+  /** A short swipe moves one card; a long fling moves up to three. */
   const handleDragEnd = (_, info) => {
     const swipe = info.offset.x + info.velocity.x * 0.2;
-    if (swipe < -SWIPE_THRESHOLD) next();
-    else if (swipe > SWIPE_THRESHOLD) prev();
+    if (Math.abs(swipe) > SWIPE_THRESHOLD) {
+      const steps = Math.min(3, Math.max(1, Math.round(Math.abs(swipe) / spacing)));
+      goTo(index + (swipe < 0 ? steps : -steps));
+    }
+    setPaused(false);
     setTimeout(() => {
       dragged.current = false;
     }, 0);
@@ -55,8 +59,6 @@ export function CoverflowCarousel({ items, initialIndex = 0 }) {
         if (e.key === "ArrowRight") next();
         if (e.key === "ArrowLeft") prev();
       }}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
       className="relative rounded-[2rem] focus-visible:outline-offset-8"
     >
       <motion.div
@@ -66,6 +68,7 @@ export function CoverflowCarousel({ items, initialIndex = 0 }) {
         dragElastic={0.14}
         onDragStart={() => {
           dragged.current = true;
+          setPaused(true);
         }}
         onDragEnd={handleDragEnd}
         className="relative cursor-grab touch-pan-y select-none active:cursor-grabbing"
@@ -97,31 +100,7 @@ export function CoverflowCarousel({ items, initialIndex = 0 }) {
         })}
       </motion.div>
 
-      <div className="mt-8 flex flex-col items-center gap-5">
-        {/* the frosted ← → disc; each half is its own control */}
-        <motion.div
-          initial={{ scale: 0, opacity: 0 }}
-          animate={spread ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.9 }}
-          className="flex h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full border border-fg/15 bg-fg/[0.06] backdrop-blur-md"
-        >
-          <button
-            type="button"
-            aria-label="Previous title"
-            onClick={prev}
-            className="bubble flex flex-1 items-center justify-end pr-1 text-fg/90 [--bubble-size:420%] focus-visible:outline-none"
-          >
-            <ArrowLeft className="size-4" strokeWidth={1.6} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next title"
-            onClick={next}
-            className="bubble flex flex-1 items-center justify-start pl-1 text-fg/90 [--bubble-size:420%] focus-visible:outline-none"
-          >
-            <ArrowRight className="size-4" strokeWidth={1.6} />
-          </button>
-        </motion.div>
+      <div className="mt-6 flex flex-col items-center gap-4 md:mt-8">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: spread ? 1 : 0 }}
@@ -129,6 +108,17 @@ export function CoverflowCarousel({ items, initialIndex = 0 }) {
         >
           <PaginationDots count={items.length} active={index} onSelect={goTo} labels={items.map((it) => it.title)} />
         </motion.div>
+        <motion.p
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: spread ? 1 : 0 }}
+          transition={{ duration: 0.5, delay: 1.3 }}
+          className="flex items-center gap-2 text-caption font-medium uppercase tracking-[0.14em] text-fg/45"
+        >
+          <Hand className="size-3.5" strokeWidth={1.8} />
+          <span className="pointer-coarse:hidden">Drag to explore</span>
+          <span className="hidden pointer-coarse:inline">Swipe to explore</span>
+        </motion.p>
       </div>
 
       <p className="sr-only" aria-live="polite">{`${items[index].title}, rated ${items[index].rating}`}</p>

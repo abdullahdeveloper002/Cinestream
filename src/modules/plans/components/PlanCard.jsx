@@ -34,7 +34,7 @@ export function PlanCard({ plan, billing }) {
   const perMonth = yearly ? plan.price.yearly / 12 : plan.price.monthly;
 
   return (
-    <motion.li variants={card} className={cn("list-none", featured && "lg:-my-7")}>
+    <motion.li variants={card} className={cn("list-none", featured && "order-first lg:order-none lg:-my-7")}>
       <CurvedSurface
         radius={28}
         dipTop={featured ? 14 : 0}

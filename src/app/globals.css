@@ -104,6 +104,13 @@
     transition-timing-function: var(--ease-out-expo);
   }
 
+  /* Links never underline; hover feedback is colour only. */
+  a,
+  a:hover,
+  a:focus-visible {
+    text-decoration: none;
+  }
+
   /* Images fade in as they decode instead of popping in. */
   img[data-fade] {
     animation: img-fade 0.8s var(--ease-out-expo) both;

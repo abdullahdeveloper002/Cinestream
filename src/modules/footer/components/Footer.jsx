@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { siteConfig } from "@/shared/config/site";
+import { MEDIA_CREDIT } from "@/shared/data/media";
 import { TypeText } from "@/shared/components/motion/TypeText";
 import { BrandMark } from "@/shared/components/brand/BrandMark";
 import { fade, fadeUp, staggerContainer } from "@/shared/lib/motion";
@@ -75,7 +76,7 @@ export function Footer() {
                     <a
                       href={link.href}
                       onClick={(e) => onAnchor(e, link.href)}
-                      className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 text-body text-fg/65 transition-[color,background-size] duration-500 ease-out-expo hover:bg-[length:100%_1px] hover:text-accent"
+                      className="text-body text-fg/65 no-underline transition-colors duration-300 hover:text-accent"
                     >
                       {link.label}
                     </a>
@@ -91,9 +92,25 @@ export function Footer() {
           custom={0.9}
           className="mt-12 h-px md:mx-auto md:mt-14 max-w-[80rem] bg-linear-to-r from-transparent via-fg/25 to-transparent"
         />
-        <motion.p variants={fade} custom={1} className="mt-6 text-left text-small text-fg/55 md:text-center" suppressHydrationWarning>
-          @{year} Copy Right-{siteConfig.wordmark}
-        </motion.p>
+        <motion.div
+          variants={fade}
+          custom={1}
+          className="mt-6 flex flex-col gap-2 text-left text-small text-fg/55 md:items-center md:text-center"
+        >
+          <p suppressHydrationWarning>
+            @{year} Copy Right-{siteConfig.wordmark}
+          </p>
+          <p className="text-caption text-fg/45">
+            Artwork by{" "}
+            <a href={MEDIA_CREDIT.workUrl} target="_blank" rel="noreferrer noopener" className="text-fg/65 hover:text-accent">
+              {MEDIA_CREDIT.author}
+            </a>
+            ,{" "}
+            <a href={MEDIA_CREDIT.licenseUrl} target="_blank" rel="noreferrer noopener" className="text-fg/65 hover:text-accent">
+              {MEDIA_CREDIT.license}
+            </a>
+          </p>
+        </motion.div>
       </div>
     </motion.footer>
   );
