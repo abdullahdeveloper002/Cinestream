@@ -5,13 +5,10 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronRight,
-  CircleHelp,
   Clapperboard,
-  Gem,
   House,
   LogIn,
   Menu,
-  MonitorSmartphone,
   Smile,
   Tv,
   X,
@@ -20,16 +17,10 @@ import { cn } from "@/shared/lib/cn";
 import { EASE_OUT } from "@/shared/lib/motion";
 import { useSmoothScroll } from "@/shared/providers/SmoothScrollProvider";
 import { BrandLogo } from "@/shared/components/brand/BrandLogo";
-import { ThemeToggle } from "@/shared/components/ui/ThemeToggle";
+import { ThemeIcon, useThemeToggle } from "@/shared/components/ui/ThemeToggle";
 import { NAV_ITEMS } from "../data/navigation";
 
 const NAV_ICONS = { home: House, movies: Clapperboard, series: Tv, kids: Smile };
-
-const MORE_LINKS = [
-  { label: "Plans & pricing", href: "#plans", icon: Gem },
-  { label: "Watch on every screen", href: "#devices", icon: MonitorSmartphone },
-  { label: "Help & FAQ", href: "#faq", icon: CircleHelp },
-];
 
 const noop = () => () => {};
 /** true on the client, false during SSR: portals need `document.body`. */
@@ -45,6 +36,36 @@ const item = {
   hidden: { opacity: 0, x: 18 },
   visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE_OUT } },
 };
+
+/**
+ * The whole row is the switch: tapping anywhere on it changes the theme, and
+ * the reveal circle spreads from the icon disc.
+ */
+function AppearanceRow() {
+  const { theme, next, toggle } = useThemeToggle();
+  const iconRef = useRef(null);
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => toggle(e, iconRef.current)}
+      aria-label={`Appearance: ${theme}. Switch to ${next} theme`}
+      className="group flex w-full items-center justify-between rounded-2xl bg-canvas py-2 pl-4 pr-2 text-left transition-colors duration-300 hover:bg-fg/[0.06] active:bg-fg/[0.08]"
+    >
+      <span className="flex flex-col">
+        <span className="text-small font-medium text-fg/80">Appearance</span>
+        <span className="text-caption capitalize text-fg/45">{theme} mode</span>
+      </span>
+      <span
+        ref={iconRef}
+        aria-hidden
+        className="flex size-10 items-center justify-center rounded-full border border-fg/[0.08] bg-surface text-fg transition-colors duration-300 group-hover:border-fg/20"
+      >
+        <ThemeIcon theme={theme} />
+      </span>
+    </button>
+  );
+}
 
 /**
  * Small-screen navigation: the burger opens a full-height side drawer from
@@ -130,7 +151,7 @@ export function MobileMenu({ active, onSelect, className, buttonClassName = "siz
                     if (info.offset.x > 90 || info.velocity.x > 500) close();
                   }}
                   data-lenis-prevent
-                  className="absolute inset-y-0 right-0 flex w-[min(21.5rem,88vw)] touch-pan-y flex-col overflow-y-auto rounded-l-[2rem] border-l border-fg/[0.08] bg-surface shadow-[-30px_0_80px_-30px_rgb(var(--c-shadow))]"
+                  className="absolute inset-y-0 right-0 flex w-[min(21.5rem,88vw)] touch-pan-y flex-col overflow-y-auto border-l border-fg/[0.08] bg-surface shadow-[-30px_0_80px_-30px_rgb(var(--c-shadow))]"
                 >
                   {/* header */}
                   <div className="flex items-center justify-between px-6 pb-2 pt-5">
@@ -184,36 +205,11 @@ export function MobileMenu({ active, onSelect, className, buttonClassName = "siz
                         );
                       })}
                     </ul>
-
-                    <motion.div variants={item} className="mx-2 my-5 h-px bg-fg/[0.07]" />
-
-                    <motion.p variants={item} className="px-2 text-caption font-semibold uppercase tracking-[0.14em] text-fg/45">
-                      More
-                    </motion.p>
-                    <ul className="mt-2">
-                      {MORE_LINKS.map(({ label, href, icon: Icon }) => (
-                        <motion.li key={href} variants={item}>
-                          <a
-                            href={href}
-                            onClick={(e) => go(e, href)}
-                            className="flex h-12 items-center gap-3.5 rounded-2xl px-2 text-small font-medium text-fg/65 transition-colors duration-300 hover:bg-fg/[0.04] hover:text-fg"
-                          >
-                            <span className="flex size-10 items-center justify-center">
-                              <Icon aria-hidden className="size-[1.1rem] text-fg/45" strokeWidth={1.8} />
-                            </span>
-                            {label}
-                          </a>
-                        </motion.li>
-                      ))}
-                    </ul>
                   </nav>
 
                   {/* footer */}
                   <motion.div variants={item} className="space-y-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
-                    <div className="flex items-center justify-between rounded-2xl bg-canvas py-2 pl-4 pr-2">
-                      <span className="text-small font-medium text-fg/70">Appearance</span>
-                      <ThemeToggle className="size-10 md:size-10" />
-                    </div>
+                    <AppearanceRow />
                     <a
                       href="#newsletter"
                       onClick={(e) => go(e, "#newsletter")}

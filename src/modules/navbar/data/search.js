@@ -1,4 +1,3 @@
-import { CircleHelp, Gem, MonitorSmartphone } from "lucide-react";
 import { MEDIA } from "@/shared/data/media";
 
 /**
@@ -42,9 +41,3 @@ export const SEARCH_SCOPES = [
 
 /** Shown as posters before the user types. */
 export const TRENDING_IDS = ["lotus-lake", "sky-riders", "ember-queen", "dragons-hoard", "night-flight", "kaze-road"];
-
-export const QUICK_LINKS = [
-  { label: "Plans & pricing", hint: "From $4.99 / month", href: "#plans", icon: Gem },
-  { label: "Every screen", hint: "TV, phone, tablet, web", href: "#devices", icon: MonitorSmartphone },
-  { label: "Help & FAQ", hint: "Answers in a minute", href: "#faq", icon: CircleHelp },
-];

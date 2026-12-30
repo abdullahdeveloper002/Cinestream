@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { motion, useScroll } from "framer-motion";
-import { EASE_OUT } from "@/shared/lib/motion";
 import { ScrollRow } from "./ScrollRow";
 
 /**
@@ -21,7 +20,6 @@ export function ShowsGrid({ shows }) {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.25 }}
-      exit={{ opacity: 0, filter: "blur(8px)", transition: { duration: 0.25, ease: EASE_OUT } }}
       className="flex flex-col gap-4 md:gap-5"
     >
       {rows.map((row, i) => (

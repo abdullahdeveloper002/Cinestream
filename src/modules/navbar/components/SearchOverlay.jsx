@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, CornerDownLeft, Flame, Search, SearchX, X } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { EASE_OUT } from "@/shared/lib/motion";
-import { QUICK_LINKS, SEARCH_INDEX, SEARCH_SCOPES, TRENDING_IDS } from "../data/search";
+import { SEARCH_INDEX, SEARCH_SCOPES, TRENDING_IDS } from "../data/search";
 
 const MAX_RESULTS = 8;
 const TRENDING = TRENDING_IDS.map((id) => SEARCH_INDEX.find((item) => item.id === id)).filter(Boolean);
@@ -328,28 +328,6 @@ export function SearchOverlay({ onClose, onSelect }) {
                   </ul>
                 </section>
 
-                <section>
-                  <SectionLabel>Jump to</SectionLabel>
-                  <ul className="mt-3 grid gap-2 px-2 sm:grid-cols-3">
-                    {QUICK_LINKS.map(({ label, hint, href, icon: Icon }) => (
-                      <li key={href}>
-                        <button
-                          type="button"
-                          onClick={() => onSelect(href)}
-                          className="group/link flex w-full items-center gap-3 rounded-2xl border border-fg/[0.06] bg-canvas/60 p-3 text-left transition-colors duration-300 hover:border-fg/[0.14] hover:bg-canvas"
-                        >
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tile text-tile-fg">
-                            <Icon aria-hidden className="size-[1.1rem]" strokeWidth={1.9} />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-small font-semibold text-fg">{label}</span>
-                            <span className="block truncate text-caption text-fg/50">{hint}</span>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
               </div>
             )}
           </div>

@@ -27,7 +27,15 @@ export function ScrollRow({ shows, row, progress, distance = 10 }) {
         className="relative left-1/2 flex w-max -translate-x-1/2 gap-4 md:gap-5"
       >
         {shows.map((show, i) => (
-          <ShowCard key={show.id} show={show} lit={isLit(i, row)} delay={0.15 + scatter(i, row)} />
+          // keyed by slot, not by show: the cards stay mounted across category
+          // changes and only their artwork crossfades (left→right ripple)
+          <ShowCard
+            key={i}
+            show={show}
+            lit={isLit(i, row)}
+            delay={0.15 + scatter(i, row)}
+            swapDelay={i * 0.045 + row * 0.08}
+          />
         ))}
       </motion.div>
     </div>

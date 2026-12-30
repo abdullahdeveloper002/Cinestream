@@ -9,21 +9,23 @@ import { useTheme } from "@/shared/hooks/useTheme";
 const REVEAL_MS = 650;
 
 /**
- * Light / dark switch. Where the View Transitions API exists, the new theme
- * spreads out as a circle from the button; elsewhere it swaps instantly.
+ * Theme switching logic, shared by the round toggle and the full-width
+ * "Appearance" row in the mobile menu. Where the View Transitions API
+ * exists, the new theme spreads out as a circle from `origin` (defaults to
+ * the clicked element); elsewhere it swaps instantly.
  */
-export function ThemeToggle({ className }) {
+export function useThemeToggle() {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
 
-  const toggle = (event) => {
+  const toggle = (event, origin) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!document.startViewTransition || reduce) {
       setTheme(next);
       return;
     }
 
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = (origin ?? event.currentTarget).getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -37,6 +39,31 @@ export function ThemeToggle({ className }) {
     });
   };
 
+  return { theme, next, toggle };
+}
+
+/** Moon ↔ sun icon that spins as the theme changes. */
+export function ThemeIcon({ theme, className = "size-5" }) {
+  return (
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.span
+        key={theme}
+        initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+        animate={{ rotate: 0, scale: 1, opacity: 1 }}
+        exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
+        transition={{ duration: 0.35 }}
+        className="flex"
+      >
+        {theme === "dark" ? <Moon aria-hidden className={className} /> : <Sun aria-hidden className={className} />}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
+
+/** Round light / dark switch. */
+export function ThemeToggle({ className }) {
+  const { theme, next, toggle } = useThemeToggle();
+
   return (
     <button
       type="button"
@@ -49,18 +76,7 @@ export function ThemeToggle({ className }) {
         className
       )}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={theme}
-          initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
-          animate={{ rotate: 0, scale: 1, opacity: 1 }}
-          exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
-          transition={{ duration: 0.35 }}
-          className="flex"
-        >
-          {theme === "dark" ? <Moon aria-hidden className="size-5" /> : <Sun aria-hidden className="size-5" />}
-        </motion.span>
-      </AnimatePresence>
+      <ThemeIcon theme={theme} />
     </button>
   );
 }

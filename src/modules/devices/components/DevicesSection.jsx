@@ -45,13 +45,13 @@ export function DevicesSection() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.6 }}
-            className="mt-8 flex flex-wrap gap-3 md:mt-10"
+            className="mt-8 grid gap-3 sm:flex sm:flex-wrap md:mt-10"
           >
-            <Button href="#plans" size="lg">
+            <Button href="#plans" size="lg" className="w-full sm:w-auto">
               <Download aria-hidden className="size-4" />
               Download the app
             </Button>
-            <Button href="#popular" variant="outline" size="lg">
+            <Button href="#popular" variant="outline" size="lg" className="w-full sm:w-auto">
               <MonitorPlay aria-hidden className="size-4" />
               Watch on web
             </Button>

@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { siteConfig } from "@/shared/config/site";
-import { MEDIA_CREDIT } from "@/shared/data/media";
 import { TypeText } from "@/shared/components/motion/TypeText";
 import { BrandMark } from "@/shared/components/brand/BrandMark";
 import { fade, fadeUp, staggerContainer } from "@/shared/lib/motion";
@@ -34,9 +33,9 @@ export function Footer() {
       <div className="container-page">
         <motion.div
           variants={staggerContainer(0.15, 0.1)}
-          className="mx-auto grid max-w-[78rem] grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-[1.75fr_1fr_1fr_0.9fr] lg:gap-8"
+          className="mx-auto grid max-w-[78rem] grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-3 sm:gap-y-10 lg:grid-cols-[1.75fr_1fr_1fr_0.9fr] lg:gap-8"
         >
-          <motion.div variants={staggerContainer(0.15)} className="col-span-2 sm:col-span-3 lg:col-span-1">
+          <motion.div variants={staggerContainer(0.15)} className="sm:col-span-3 lg:col-span-1">
             <p className="flex items-center gap-[0.3em] text-heading font-bold uppercase text-accent">
               <BrandMark className="size-[1.05em]" />
               <TypeText text={siteConfig.wordmark} stagger={0.04} />
@@ -95,20 +94,10 @@ export function Footer() {
         <motion.div
           variants={fade}
           custom={1}
-          className="mt-6 flex flex-col gap-2 text-left text-small text-fg/55 md:items-center md:text-center"
+          className="mt-6 text-center text-small text-fg/55"
         >
           <p suppressHydrationWarning>
             @{year} Copy Right-{siteConfig.wordmark}
-          </p>
-          <p className="text-caption text-fg/45">
-            Artwork by{" "}
-            <a href={MEDIA_CREDIT.workUrl} target="_blank" rel="noreferrer noopener" className="text-fg/65 hover:text-accent">
-              {MEDIA_CREDIT.author}
-            </a>
-            ,{" "}
-            <a href={MEDIA_CREDIT.licenseUrl} target="_blank" rel="noreferrer noopener" className="text-fg/65 hover:text-accent">
-              {MEDIA_CREDIT.license}
-            </a>
           </p>
         </motion.div>
       </div>
