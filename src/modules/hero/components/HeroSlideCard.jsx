@@ -1,27 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useTransform } from "framer-motion";
 import { CurvedSurface } from "@/shared/components/shape/CurvedSurface";
 import { EASE_OUT } from "@/shared/lib/motion";
 
 /**
  * One poster in the hero carousel.
  *
- * - `bent`: the strip is at rest → the featured card shows the curved outline
+ * - `curve`: 0..1 motion value, how close this card is to the centre slot;
+ *   the bent outline scales with it, so it forms while the card glides in
  * - `settled`: the glide has landed → captions may fade back in
  *
  * Captions disappear immediately when a slide change starts (as in the
  * reference) and return only after the strip has re-bent.
  */
-export function HeroSlideCard({ slide, isCenter, settled, bent, preload }) {
+export function HeroSlideCard({ slide, isCenter, settled, curve, preload }) {
   const featured = isCenter && settled;
+  const dipTop = useTransform(curve, (c) => 14 * c);
+  const dipBottom = useTransform(curve, (c) => 10 * c);
 
   return (
     <CurvedSurface
       radius={28}
-      dipTop={isCenter && bent ? 14 : 0}
-      dipBottom={isCenter && bent ? 10 : 0}
+      dipTop={dipTop}
+      dipBottom={dipBottom}
       className="h-full w-full bg-surface text-white"
     >
       <Image

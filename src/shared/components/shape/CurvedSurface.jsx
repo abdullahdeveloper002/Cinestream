@@ -9,9 +9,13 @@ const DIP_SPRING = { stiffness: 120, damping: 18, mass: 0.8 };
 
 /**
  * A rounded surface whose top / bottom edges bow like a curved cinema screen
- * (the signature shape of this design). The dip values are spring-animated,
- * so changing them morphs the outline smoothly instead of snapping.
+ * (the signature shape of this design). Plain number dips are spring
+ * animated, so changing them morphs the outline smoothly instead of snapping.
+ * A dip can also be a MotionValue: the outline then follows it frame by frame
+ * (the hero carousel derives it from the strip position).
  */
+const isMotionValue = (v) => v != null && typeof v === "object" && typeof v.get === "function";
+
 export function CurvedSurface({
   radius = 32,
   dipTop = 0,
@@ -23,8 +27,10 @@ export function CurvedSurface({
 }) {
   const ref = useRef(null);
   const size = useRef({ w: 0, h: 0 });
-  const top = useSpring(dipTop, DIP_SPRING);
-  const bottom = useSpring(dipBottom, DIP_SPRING);
+  const topSpring = useSpring(isMotionValue(dipTop) ? 0 : dipTop, DIP_SPRING);
+  const bottomSpring = useSpring(isMotionValue(dipBottom) ? 0 : dipBottom, DIP_SPRING);
+  const top = isMotionValue(dipTop) ? dipTop : topSpring;
+  const bottom = isMotionValue(dipBottom) ? dipBottom : bottomSpring;
 
   const apply = useCallback(() => {
     const el = ref.current;
@@ -35,11 +41,11 @@ export function CurvedSurface({
   }, [radius, top, bottom]);
 
   useEffect(() => {
-    top.set(dipTop);
-  }, [dipTop, top]);
+    if (!isMotionValue(dipTop)) topSpring.set(dipTop);
+  }, [dipTop, topSpring]);
   useEffect(() => {
-    bottom.set(dipBottom);
-  }, [dipBottom, bottom]);
+    if (!isMotionValue(dipBottom)) bottomSpring.set(dipBottom);
+  }, [dipBottom, bottomSpring]);
   useMotionValueEvent(top, "change", apply);
   useMotionValueEvent(bottom, "change", apply);
 
