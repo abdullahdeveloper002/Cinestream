@@ -4,6 +4,22 @@
 /* Desktop windows with little height (laptops): auth forms tighten up. */
 @custom-variant short (@media (min-width: 64rem) and (max-height: 51.25rem));
 
+/*
+ * Dashboard sidebar in its icon-only state. Tablets (md to lg) always get the
+ * rail; on desktop it applies once the user collapses the sidebar. Scoped to
+ * .dash-rail, so the phone / tablet drawer (same markup) keeps its labels.
+ */
+@custom-variant rail {
+  @media (width < 64rem) {
+    :where(.dash-rail) & {
+      @slot;
+    }
+  }
+  :where([data-collapsed]) :where(.dash-rail) & {
+    @slot;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Theme palettes                                                     */
 /*  Semantic colours are CSS variables so the theme switch is a single */

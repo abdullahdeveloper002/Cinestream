@@ -28,7 +28,9 @@ npm run lint
 ```
 src/
 ├─ app/                     # routing only: layout, page, global tokens
-│  └─ (auth)/               #  /login + /signup share one layout (AuthShell)
+│  ├─ (auth)/               #  /login + /signup share one layout (AuthShell)
+│  └─ (app)/dashboard/      #  signed-in area: home, discover, series, movies, anime,
+│                           #  my-list, continue-watching, coming-soon (shared layout)
 ├─ modules/                 # one folder per page feature, self-contained
 │  ├─ intro/                #  splash → logo flight → unlock (context + overlay)
 │  ├─ navbar/               #  NavPill, search, mobile menu, sticky glass bar
@@ -41,7 +43,8 @@ src/
 │  ├─ devices/              #  "watch on every screen" TV + phone showcase
 │  ├─ faq/                  #  accordion + support card
 │  ├─ newsletter/           #  curved lemon CTA + subscribe form
-│  ├─ auth/                 #  login / signup forms, validation, artwork showcase
+│  ├─ auth/                 #  login / signup forms, validation, demo session cookie
+│  ├─ dashboard/            #  collapsible sidebar + drawer, top bar, page views, rows
 │  └─ footer/
 │     ├─ components/
 │     ├─ data/              #  copy & content live next to the feature

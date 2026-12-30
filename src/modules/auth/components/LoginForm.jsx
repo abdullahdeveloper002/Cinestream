@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import { EASE_OUT } from "@/shared/lib/motion";
 import { AUTH_COPY } from "../data/auth";
 import { validateLogin, wait } from "../lib/validate";
+import { nameFromEmail } from "../lib/session";
+import { startSession } from "../actions/session";
 import { AuthField } from "./AuthField";
 import { AuthSuccess } from "./AuthSuccess";
 import { FormIntro, OrDivider, formItem, formStagger } from "./FormIntro";
@@ -22,12 +25,14 @@ const INITIAL = {
 
 /**
  * No auth backend is wired up, so the actions validate on the client and
- * simulate the round trip. Swap `wait()` for a real request (or a Server
- * Function) and keep the same state shape.
+ * simulate the round trip, then start a demo session (a cookie set by a
+ * Server Function) and the page moves on to the dashboard. Swap `wait()` for
+ * a real request and keep the same state shape.
  */
 async function loginAction(_prev, payload) {
   if (!(payload instanceof FormData)) {
     await wait(900); // one-tap provider
+    await startSession({ name: "Guest" });
     return {
       status: "success",
       errors: {},
@@ -43,6 +48,10 @@ async function loginAction(_prev, payload) {
   if (Object.keys(errors).length)
     return { status: "error", errors, values: kept };
   await wait(1100);
+  await startSession({
+    name: nameFromEmail(values.email),
+    email: values.email,
+  });
   return { status: "success", errors: {}, values: kept };
 }
 
@@ -64,6 +73,15 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, INITIAL);
   const [edited, setEdited] = useState({});
   const [mode, setMode] = useState("login");
+  const router = useRouter();
+
+  // brief success beat, then on to the dashboard
+  useEffect(() => {
+    if (state.status !== "success") return undefined;
+    router.prefetch("/dashboard");
+    const id = setTimeout(() => router.replace("/dashboard"), 1200);
+    return () => clearTimeout(id);
+  }, [state.status, router]);
 
   // an error disappears as soon as its field is edited again
   const errorFor = (field) => (edited[field] ? null : state.errors[field]);

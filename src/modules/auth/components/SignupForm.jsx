@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { AUTH_COPY, PLAN_LABELS } from "../data/auth";
 import { validateSignup, wait } from "../lib/validate";
+import { startSession } from "../actions/session";
 import { AuthField } from "./AuthField";
 import { AuthSuccess } from "./AuthSuccess";
 import { FormIntro, OrDivider, formItem, formStagger } from "./FormIntro";
@@ -23,18 +25,29 @@ const INITIAL = {
 async function signupAction(_prev, payload) {
   if (!(payload instanceof FormData)) {
     await wait(900);
-    return { status: "success", errors: {}, values: INITIAL.values };
+    await startSession({ name: "Guest", plan: payload.plan });
+    return {
+      status: "success",
+      errors: {},
+      values: { name: "Guest", email: "" },
+    };
   }
   const values = {
     name: String(payload.get("name") ?? "").trim(),
     email: String(payload.get("email") ?? "").trim(),
     password: String(payload.get("password") ?? ""),
+    plan: String(payload.get("plan") ?? ""),
   };
   const errors = validateSignup(values);
   const kept = { name: values.name, email: values.email };
   if (Object.keys(errors).length)
     return { status: "error", errors, values: kept };
   await wait(1200);
+  await startSession({
+    name: values.name,
+    email: values.email,
+    plan: values.plan,
+  });
   return { status: "success", errors: {}, values: kept };
 }
 
@@ -42,6 +55,14 @@ export function SignupForm({ plan }) {
   const [state, formAction, pending] = useActionState(signupAction, INITIAL);
   const [edited, setEdited] = useState({});
   const planLabel = PLAN_LABELS[plan];
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state.status !== "success") return undefined;
+    router.prefetch("/dashboard");
+    const id = setTimeout(() => router.replace("/dashboard"), 1400);
+    return () => clearTimeout(id);
+  }, [state.status, router]);
 
   const errorFor = (field) => (edited[field] ? null : state.errors[field]);
   const markEdited = (field) => () =>
@@ -102,7 +123,7 @@ export function SignupForm({ plan }) {
         <SocialButtons
           disabled={pending}
           onSelect={(provider) =>
-            startTransition(() => formAction({ provider }))
+            startTransition(() => formAction({ provider, plan }))
           }
         />
       </motion.div>
@@ -115,6 +136,7 @@ export function SignupForm({ plan }) {
         noValidate
         className="space-y-3.5 short:space-y-2.5"
       >
+        <input type="hidden" name="plan" value={plan ?? ""} />
         <motion.div variants={formItem}>
           <AuthField
             label="Full name"

@@ -34,7 +34,7 @@ export const AUTH_COPY = {
     switchLabel: "Create an account",
     switchHref: "/signup",
     successTitle: "You're in",
-    successText: "Your watchlist and progress are ready on every screen.",
+    successText: "Taking you to your dashboard.",
   },
   signup: {
     title: "Create your account",
@@ -44,8 +44,7 @@ export const AUTH_COPY = {
     switchLabel: "Log in",
     switchHref: "/login",
     successTitle: "Your account is ready",
-    successText:
-      "We've sent a confirmation link to your inbox. Enjoy your first stream.",
+    successText: "Setting up your dashboard. Enjoy your first stream.",
   },
 };
 

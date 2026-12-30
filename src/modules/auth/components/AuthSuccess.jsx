@@ -6,7 +6,13 @@ import { ArrowRight } from "lucide-react";
 import { EASE_OUT } from "@/shared/lib/motion";
 
 /** Replaces the form once it is submitted: a self-drawing check and a way on. */
-export function AuthSuccess({ title, text, name }) {
+export function AuthSuccess({
+  title,
+  text,
+  name,
+  href = "/dashboard",
+  cta = "Go to dashboard",
+}) {
   return (
     <motion.div
       role="status"
@@ -47,10 +53,10 @@ export function AuthSuccess({ title, text, name }) {
       </p>
 
       <Link
-        href="/"
+        href={href}
         className="bubble group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-lemon text-body font-semibold text-ink [--bubble-fill:var(--color-fg)] [--bubble-text:var(--color-canvas)] [--bubble-size:180%]"
       >
-        Start watching
+        {cta}
         <ArrowRight
           aria-hidden
           className="size-[1.1rem] transition-transform duration-300 group-hover:translate-x-0.5"
