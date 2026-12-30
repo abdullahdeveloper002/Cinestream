@@ -164,9 +164,18 @@
   padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/* One vertical rhythm for every content section. */
+/*
+ * One vertical rhythm for the whole page. Every section pads its top and
+ * bottom by --section-space, so the gap between any two sections is exactly
+ * 2 × --section-space: 112px on phones, ~136px on tablets, 176px on desktop.
+ * The hero, newsletter and footer use the same variable.
+ */
+:root {
+  --section-space: clamp(3.5rem, 2.5rem + 3.6vw, 5.5rem);
+}
+
 @utility section-y {
-  padding-block: clamp(4.25rem, 7.5vw, 6.75rem);
+  padding-block: var(--section-space);
 }
 
 /*

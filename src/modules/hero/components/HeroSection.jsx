@@ -25,7 +25,7 @@ export function HeroSection() {
   const { scrollTo } = useSmoothScroll();
 
   return (
-    <section id="home" className="relative overflow-hidden pb-16 md:pb-24">
+    <section id="home" className="relative overflow-hidden pb-(--section-space)">
       <GridPattern className="h-[46rem]" />
       <SiteHeader />
 

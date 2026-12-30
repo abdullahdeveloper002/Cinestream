@@ -26,7 +26,7 @@ export function NewsletterSection() {
   const inView = useInView(ref, { once: true, amount: 0.35 });
 
   return (
-    <section id="newsletter" className="relative pt-[clamp(4.25rem,7.5vw,6.75rem)]">
+    <section id="newsletter" className="relative pt-(--section-space)">
       <div className="container-page">
         <motion.div
           ref={ref}

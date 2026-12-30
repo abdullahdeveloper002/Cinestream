@@ -28,7 +28,8 @@ export function Footer() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
-      className="relative pb-8 pt-14 md:pb-10 md:pt-20"
+      // the lemon newsletter panel is a hard edge, so 1.5× reads as a full section gap
+      className="relative pb-8 pt-[calc(var(--section-space)*1.5)] md:pb-10"
     >
       <div className="container-page">
         <motion.div
@@ -97,7 +98,7 @@ export function Footer() {
           className="mt-6 text-center text-small text-fg/55"
         >
           <p suppressHydrationWarning>
-            @{year} Copy Right-{siteConfig.wordmark}
+            © {year} {siteConfig.name}. All rights reserved.
           </p>
         </motion.div>
       </div>
