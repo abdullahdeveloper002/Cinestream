@@ -3,13 +3,20 @@
 import Image from "next/image";
 import { useId, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CornerDownLeft, Flame, Search, SearchX, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search, SearchX, X } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 import { EASE_OUT } from "@/shared/lib/motion";
 import { SEARCH_INDEX, SEARCH_SCOPES, TRENDING_IDS } from "../data/search";
 
 const MAX_RESULTS = 8;
 const TRENDING = TRENDING_IDS.map((id) => SEARCH_INDEX.find((item) => item.id === id)).filter(Boolean);
+
+/** Every genre in the index, most titles first. */
+const GENRES = Object.entries(
+  SEARCH_INDEX.reduce((acc, item) => ({ ...acc, [item.genre]: (acc[item.genre] ?? 0) + 1 }), {})
+)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([genre]) => genre);
 
 const matches = (item, q) =>
   !q || [item.title, item.genre, item.kind].some((field) => field.toLowerCase().includes(q));
@@ -27,40 +34,27 @@ function Highlight({ text, query }) {
   );
 }
 
-function SectionLabel({ icon: Icon, children, aside }) {
-  return (
-    <div className="flex items-center justify-between px-2">
-      <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.14em] text-fg/45">
-        {Icon ? <Icon aria-hidden className="size-3.5 text-accent" /> : null}
-        {children}
-      </p>
-      {aside ? <span className="text-caption text-fg/40">{aside}</span> : null}
-    </div>
-  );
-}
-
-function Kbd({ children }) {
-  return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-fg/10 bg-fg/[0.04] px-1.5 font-sans text-[0.7rem] font-medium text-fg/60">
-      {children}
-    </kbd>
-  );
+function SectionTitle({ children }) {
+  return <h3 className="px-3 text-small font-semibold text-fg/60">{children}</h3>;
 }
 
 /**
- * Command-palette style search. Full screen on phones, a floating panel on
- * larger screens. Scope chips filter by type, ↑ ↓ move through results,
- * Enter opens, Esc closes. Mounted only while open, so it resets each time.
+ * Search panel. Full screen on phones, a floating panel on larger screens.
+ * Type to search, tap a filter to narrow by type, tap a result to open it.
+ * (Arrow keys, Enter and Esc also work.) Mounted only while open, so it
+ * resets each time.
  */
 export function SearchOverlay({ onClose, onSelect }) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState(SEARCH_SCOPES[0].id);
-  const [highlight, setHighlight] = useState(0);
+  // -1 = nothing highlighted until the pointer or the arrow keys pick a row
+  const [highlight, setHighlight] = useState(-1);
   const inputId = useId();
   const listId = useId();
 
   const q = query.trim().toLowerCase();
-  const kinds = SEARCH_SCOPES.find((s) => s.id === scope)?.kinds;
+  const currentScope = SEARCH_SCOPES.find((s) => s.id === scope);
+  const kinds = currentScope?.kinds;
   const browsing = Boolean(q) || Boolean(kinds);
 
   const results = useMemo(
@@ -70,10 +64,20 @@ export function SearchOverlay({ onClose, onSelect }) {
         : [],
     [browsing, kinds, q]
   );
-  const active = Math.min(highlight, Math.max(results.length - 1, 0));
+  const active = highlight < results.length ? highlight : -1;
+
+  const focusInput = () => document.getElementById(inputId)?.focus();
+
+  const runQuery = (text) => {
+    setQuery(text);
+    setScope("all");
+    setHighlight(-1);
+    focusInput();
+  };
 
   const move = (step) => {
-    const nextIndex = (active + step + results.length) % results.length;
+    const nextIndex =
+      active < 0 ? (step > 0 ? 0 : results.length - 1) : (active + step + results.length) % results.length;
     setHighlight(nextIndex);
     requestAnimationFrame(() =>
       document.getElementById(`${listId}-${nextIndex}`)?.scrollIntoView({ block: "nearest" })
@@ -88,7 +92,7 @@ export function SearchOverlay({ onClose, onSelect }) {
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      onSelect(results[active].href);
+      onSelect(results[Math.max(active, 0)].href); // nothing picked: open the top result
     }
   };
 
@@ -96,88 +100,87 @@ export function SearchOverlay({ onClose, onSelect }) {
     <>
       <motion.div
         aria-hidden
-        className="fixed inset-0 z-[150] bg-black/55 backdrop-blur-md"
+        data-search-backdrop
+        className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: 0.25 } }}
-        transition={{ duration: 0.35, ease: EASE_OUT }}
+        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+        transition={{ duration: 0.3, ease: EASE_OUT }}
         onClick={onClose}
       />
 
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Search CineStream"
-        className="pointer-events-none fixed inset-0 z-[151] flex justify-center sm:px-6 sm:pt-[9vh]"
-        initial={{ opacity: 0, y: -20, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -12, scale: 0.98, transition: { duration: 0.2 } }}
-        transition={{ duration: 0.45, ease: EASE_OUT }}
+        aria-label="Search"
+        className="pointer-events-none fixed inset-0 z-[151] flex justify-center sm:px-6 sm:pt-[10vh]"
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+        transition={{ duration: 0.35, ease: EASE_OUT }}
       >
-        <div className="pointer-events-auto flex h-dvh w-full flex-col sm:self-start overflow-hidden bg-surface sm:h-auto sm:max-h-[min(80vh,42rem)] sm:max-w-[42rem] sm:rounded-[1.75rem] sm:border sm:border-fg/[0.08] sm:shadow-[0_50px_120px_-30px_rgb(var(--c-shadow))]">
-          {/* ── input ─────────────────────────────────────────── */}
-          <div className="flex items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:gap-3 sm:px-5 sm:pt-5">
-            <div className="group flex h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl border border-fg/[0.08] bg-canvas pl-4 pr-2 transition-[border-color,box-shadow] duration-300 focus-within:border-accent/50 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-accent)_14%,transparent)]">
-              <Search
-                aria-hidden
-                className="size-5 shrink-0 text-fg/40 transition-colors duration-300 group-focus-within:text-accent"
-              />
-              <label htmlFor={inputId} className="sr-only">
-                Search movies, series and anime
-              </label>
-              <input
-                id={inputId}
-                autoFocus
-                type="search"
-                role="combobox"
-                aria-expanded={results.length > 0}
-                aria-controls={listId}
-                aria-activedescendant={results.length ? `${listId}-${active}` : undefined}
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setHighlight(0);
-                }}
-                onKeyDown={onKeyDown}
-                placeholder="Titles, genres, anime…"
-                className="h-full min-w-0 flex-1 bg-transparent text-body text-fg placeholder:text-fg/35 focus:outline-none sm:text-lead [&::-webkit-search-cancel-button]:hidden"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    document.getElementById(inputId)?.focus();
-                  }}
-                  aria-label="Clear search"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fg/[0.07] text-fg/70 hover:bg-fg/[0.12] hover:text-fg"
-                >
-                  <X aria-hidden className="size-3.5" />
-                </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close search"
-                className="hidden h-8 shrink-0 items-center rounded-lg border border-fg/10 px-2 text-caption font-medium text-fg/50 hover:border-fg/20 hover:text-fg sm:flex"
-              >
-                Esc
-              </button>
-            </div>
+        <div className="pointer-events-auto flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-auto sm:max-h-[min(78vh,40rem)] sm:max-w-[40rem] sm:self-start sm:rounded-card sm:border sm:border-fg/[0.08] sm:shadow-[0_40px_100px_-30px_rgb(var(--c-shadow))]">
+          {/* ── search field ──────────────────────────────────── */}
+          <div className="flex items-center gap-3 border-b border-fg/[0.08] pl-2 pr-4 pt-[env(safe-area-inset-top)] sm:px-5">
+            {/* phones: back arrow closes the full-screen search */}
             <button
               type="button"
               onClick={onClose}
-              className="h-14 shrink-0 px-2 text-small font-medium text-fg/70 hover:text-fg sm:hidden"
+              aria-label="Close search"
+              className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-full text-fg/70 hover:bg-fg/[0.06] hover:text-fg sm:hidden"
             >
-              Cancel
+              <ArrowLeft aria-hidden className="size-5" />
+            </button>
+            <Search aria-hidden className="hidden size-5 shrink-0 text-fg/45 sm:block" />
+            <label htmlFor={inputId} className="sr-only">
+              Search movies, series and anime
+            </label>
+            <input
+              id={inputId}
+              autoFocus
+              type="search"
+              role="combobox"
+              aria-expanded={results.length > 0}
+              aria-controls={listId}
+              aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setHighlight(-1);
+              }}
+              onKeyDown={onKeyDown}
+              placeholder="Search titles or genres"
+              className="h-16 min-w-0 flex-1 bg-transparent text-body text-fg placeholder:text-fg/40 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  focusInput();
+                }}
+                aria-label="Clear search"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fg/[0.1] text-fg/70 hover:text-fg sm:size-auto sm:bg-transparent sm:text-small sm:font-medium sm:text-fg/55"
+              >
+                <X aria-hidden className="size-3.5 sm:hidden" />
+                <span className="hidden sm:inline">Clear</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="hidden size-9 shrink-0 items-center justify-center rounded-full text-fg/55 hover:bg-fg/[0.06] hover:text-fg sm:flex"
+            >
+              <X aria-hidden className="size-5" />
             </button>
           </div>
 
-          {/* ── scope chips ───────────────────────────────────── */}
-          <div role="radiogroup" aria-label="Filter by type" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-4 pt-3 sm:px-5">
+          {/* ── filters ───────────────────────────────────────── */}
+          <div role="radiogroup" aria-label="Show" className="flex gap-2 px-4 py-3 sm:px-5">
             {SEARCH_SCOPES.map((s) => {
               const selected = s.id === scope;
               return (
@@ -188,104 +191,84 @@ export function SearchOverlay({ onClose, onSelect }) {
                   aria-checked={selected}
                   onClick={() => {
                     setScope(s.id);
-                    setHighlight(0);
+                    setHighlight(-1);
                   }}
                   className={cn(
-                    "relative h-9 shrink-0 rounded-full px-4 text-small font-medium transition-colors duration-300",
-                    selected ? "text-ink" : "text-fg/65 hover:text-fg"
+                    "h-9 min-w-0 flex-1 rounded-full border px-2 text-small font-medium sm:flex-none sm:px-4",
+                    selected
+                      ? "border-lemon bg-lemon text-ink"
+                      : "border-fg/[0.1] text-fg/70 hover:border-fg/25 hover:text-fg"
                   )}
                 >
-                  {selected ? (
-                    <motion.span
-                      layoutId="search-scope"
-                      className="absolute inset-0 rounded-full bg-lemon"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  ) : (
-                    <span className="absolute inset-0 rounded-full bg-fg/[0.05]" />
-                  )}
-                  <span className="relative">{s.label}</span>
+                  {s.label}
                 </button>
               );
             })}
           </div>
 
-          {/* ── body ──────────────────────────────────────────── */}
-          <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto border-t border-fg/[0.06] px-2 py-4 sm:px-3">
+          {/* ── content ───────────────────────────────────────── */}
+          <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto px-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:px-2 sm:pb-5">
             {browsing ? (
               results.length ? (
                 <>
-                  <SectionLabel aside={`${results.length} ${results.length === 1 ? "title" : "titles"}`}>
-                    {q ? "Results" : SEARCH_SCOPES.find((s) => s.id === scope)?.label}
-                  </SectionLabel>
-                  <ul id={listId} role="listbox" aria-label="Results" className="mt-2 space-y-0.5">
+                  <SectionTitle>
+                    {results.length} {results.length === 1 ? "result" : "results"}
+                  </SectionTitle>
+                  <ul
+                    id={listId}
+                    role="listbox"
+                    aria-label="Results"
+                    onMouseLeave={() => setHighlight(-1)}
+                    className="mt-2 px-1"
+                  >
                     {results.map((item, i) => {
                       const on = i === active;
                       return (
-                        <motion.li
-                          key={item.id}
-                          id={`${listId}-${i}`}
-                          role="option"
-                          aria-selected={on}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.3, ease: EASE_OUT, delay: Math.min(i, 6) * 0.025 }}
-                        >
+                        <li key={item.id} id={`${listId}-${i}`} role="option" aria-selected={on}>
                           <button
                             type="button"
                             onMouseMove={() => !on && setHighlight(i)}
                             onClick={() => onSelect(item.href)}
                             className={cn(
-                              "flex w-full items-center gap-3.5 rounded-2xl p-2 pr-3 text-left transition-colors duration-200",
-                              on ? "bg-fg/[0.06]" : "hover:bg-fg/[0.03]"
+                              "flex w-full items-center gap-4 rounded-xl p-2 pr-3 text-left",
+                              on ? "bg-fg/[0.06]" : "hover:bg-fg/[0.04]"
                             )}
                           >
-                            <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-canvas">
-                              <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
+                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-canvas">
+                              <Image src={item.image} alt="" fill sizes="48px" className="object-cover" />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-body font-medium text-fg">
                                 <Highlight text={item.title} query={q} />
                               </span>
-                              <span className="mt-0.5 block truncate text-caption text-fg/50">
+                              <span className="block truncate text-small text-fg/50">
                                 {item.kind} · {item.genre} · {item.year}
                               </span>
                             </span>
-                            <span className="hidden shrink-0 rounded-full bg-fg/[0.05] px-2.5 py-1 text-caption font-medium text-fg/55 sm:inline">
-                              {item.where}
-                            </span>
-                            <span
+                            <ChevronRight
                               aria-hidden
-                              className={cn(
-                                "flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
-                                on ? "bg-lemon text-ink" : "text-fg/30"
-                              )}
-                            >
-                              {on ? <CornerDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
-                            </span>
+                              className={cn("size-5 shrink-0", on ? "text-fg/70" : "text-fg/25")}
+                            />
                           </button>
-                        </motion.li>
+                        </li>
                       );
                     })}
                   </ul>
                 </>
               ) : (
-                <div className="flex flex-col items-center px-6 py-10 text-center">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-fg/[0.05] text-fg/50">
-                    <SearchX aria-hidden className="size-6" />
-                  </span>
-                  <p className="mt-4 text-body font-semibold">No results for “{query.trim()}”</p>
-                  <p className="mt-1 text-small text-fg/55">Check the spelling, or try one of these.</p>
+                <div className="flex flex-col items-center px-6 py-12 text-center">
+                  <SearchX aria-hidden className="size-8 text-fg/35" />
+                  <p className="mt-4 text-body font-semibold">
+                    {q ? <>No matches for “{query.trim()}”</> : <>Nothing here yet</>}
+                  </p>
+                  <p className="mt-1 text-small text-fg/55">Try a different word, or pick one of these.</p>
                   <div className="mt-5 flex flex-wrap justify-center gap-2">
                     {TRENDING.slice(0, 3).map((item) => (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => {
-                          setQuery(item.title);
-                          setScope("all");
-                        }}
-                        className="bubble rounded-full border border-fg/[0.08] px-4 py-2 text-small font-medium text-fg [--bubble-size:180%]"
+                        onClick={() => runQuery(item.title)}
+                        className="h-9 rounded-full border border-fg/[0.1] px-4 text-small font-medium text-fg/80 hover:border-fg/25 hover:text-fg"
                       >
                         {item.title}
                       </button>
@@ -296,57 +279,46 @@ export function SearchOverlay({ onClose, onSelect }) {
             ) : (
               <div className="space-y-7">
                 <section>
-                  <SectionLabel icon={Flame}>Trending now</SectionLabel>
-                  <ul className="mt-3 grid grid-cols-3 gap-2.5 px-2 sm:grid-cols-6 sm:gap-3">
-                    {TRENDING.map((item, i) => (
-                      <motion.li
-                        key={item.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.08 + i * 0.04 }}
-                      >
+                  <SectionTitle>Popular right now</SectionTitle>
+                  <ul className="no-scrollbar mt-3 flex snap-x snap-mandatory scroll-px-3 gap-3 overflow-x-auto px-3 sm:grid sm:grid-cols-6 sm:overflow-visible">
+                    {TRENDING.map((item) => (
+                      <li key={item.id} className="w-[6.5rem] shrink-0 snap-start sm:w-auto">
                         <button type="button" onClick={() => onSelect(item.href)} className="group/poster block w-full text-left">
-                          <span className="relative block aspect-[2/3] overflow-hidden rounded-xl bg-canvas ring-1 ring-fg/[0.06] transition-shadow duration-300 group-hover/poster:ring-2 group-hover/poster:ring-accent group-focus-visible/poster:ring-2 group-focus-visible/poster:ring-accent">
+                          <span className="relative block aspect-[2/3] overflow-hidden rounded-lg bg-canvas ring-1 ring-fg/[0.06] group-hover/poster:ring-2 group-hover/poster:ring-accent group-focus-visible/poster:ring-2 group-focus-visible/poster:ring-accent">
                             <Image
                               src={item.image}
                               alt=""
                               fill
-                              sizes="(min-width: 640px) 104px, 30vw"
-                              className="object-cover transition-transform duration-500 ease-out-expo group-hover/poster:scale-[1.06]"
+                              sizes="104px"
+                              className="object-cover"
                             />
-                            <span className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
-                            <span className="absolute left-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-black/45 text-caption font-bold text-white backdrop-blur-sm">
-                              {i + 1}
-                            </span>
                           </span>
-                          <span className="mt-2 block truncate text-caption font-medium text-fg/80 group-hover/poster:text-fg">
+                          <span className="mt-2 block truncate text-small text-fg/75 group-hover/poster:text-fg">
                             {item.title}
                           </span>
                         </button>
-                      </motion.li>
+                      </li>
                     ))}
                   </ul>
                 </section>
 
+                <section>
+                  <SectionTitle>Browse by genre</SectionTitle>
+                  <div className="mt-3 flex flex-wrap gap-2 px-3">
+                    {GENRES.map((genre) => (
+                      <button
+                        key={genre}
+                        type="button"
+                        onClick={() => runQuery(genre)}
+                        className="h-9 rounded-full border border-fg/[0.1] px-4 text-small text-fg/75 hover:border-fg/25 hover:text-fg"
+                      >
+                        {genre}
+                      </button>
+                    ))}
+                  </div>
+                </section>
               </div>
             )}
-          </div>
-
-          {/* ── keyboard hints (pointer devices) ──────────────── */}
-          <div className="hidden items-center justify-between border-t border-fg/[0.06] px-5 py-3 text-caption text-fg/45 sm:flex">
-            <span className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd> to move
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd>↵</Kbd> to open
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd>esc</Kbd> to close
-              </span>
-            </span>
-            <span>{SEARCH_INDEX.length} titles</span>
           </div>
         </div>
       </motion.div>

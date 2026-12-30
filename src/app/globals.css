@@ -172,6 +172,12 @@
   html.is-locked body {
     overflow: hidden;
   }
+
+  /* The search backdrop can't reach the reserved scrollbar gutter, so tint
+     the page background to match it (canvas under bg-black/60). */
+  html:has([data-search-backdrop]) {
+    background: color-mix(in srgb, var(--color-canvas) 40%, black);
+  }
 }
 
 /* Theme switch: the new theme is revealed as a circle that expands from
