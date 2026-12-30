@@ -32,7 +32,7 @@ export function Navbar({ active, onSelect }) {
       <div className="container-page flex h-24 items-center justify-between gap-4 md:h-28">
         <a
           href="#home"
-          aria-label="CineStream — home"
+          aria-label="CineStream home"
           onClick={(e) => {
             e.preventDefault();
             scrollTo(0);

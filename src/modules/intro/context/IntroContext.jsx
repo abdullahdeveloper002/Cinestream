@@ -12,7 +12,7 @@ import { useSmoothScroll } from "@/shared/providers/SmoothScrollProvider";
  *   "done"    → page unlocked for scrolling
  */
 export const INTRO_TIMING = {
-  splash: 2000, // ms: letters rise (0.6s→1.2s), logo shrinks (1.4s→1.95s)
+  splash: 2000, // ms: mark draws (0.25s), letters rise (0.6s→1.7s), logo holds still
   reveal: 1800, // ms of the reveal choreography before scroll unlocks
 };
 

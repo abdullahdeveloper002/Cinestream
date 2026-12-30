@@ -5,7 +5,7 @@ export const PLANS_COPY = {
 
 export const BILLING = [
   { id: "monthly", label: "Monthly" },
-  { id: "yearly", label: "Yearly", note: "−20%" },
+  { id: "yearly", label: "Yearly", note: "Save 20%" },
 ];
 
 /** Prices in USD. Yearly is shown per month, billed once a year. */
@@ -25,7 +25,7 @@ export const PLANS = [
     badge: "Most popular",
     featured: true,
     price: { monthly: 9.99, yearly: 95.9 },
-    features: ["Full HD 1080p", "2 screens at once", "Ad-free movies & series", "AI subtitles & dubbing", "Offline downloads"],
+    features: ["Full HD 1080p", "2 screens at once", "No ads on movies & series", "AI subtitles & dubbing", "Offline downloads"],
     cta: "Start free trial",
   },
   {

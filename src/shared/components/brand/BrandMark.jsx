@@ -3,8 +3,14 @@
 import { motion } from "framer-motion";
 import { cn } from "@/shared/lib/cn";
 
-/** The cursor triangle from the reference, reused as the logo mark (and favicon). */
-export const MARK_PATH = "M8 4.8 25.4 15 8 25.2Z";
+/**
+ * The cursor triangle from the reference, reused as the logo mark (and favicon).
+ * The path starts halfway down the left edge, not at the top-left corner: the
+ * outline is drawn with a dash, and a dash's start and end never form a join,
+ * so starting on a corner left a notch there. On a straight edge the seam is
+ * invisible and all three corners get a proper rounded join.
+ */
+export const MARK_PATH = "M8 15V4.8L25.4 15 8 25.2Z";
 
 /**
  * Outlined, softly filled "play-cursor" triangle. Inherits `currentColor`.
@@ -26,6 +32,7 @@ export function BrandMark({ className, draw = false, delay = 0 }) {
         stroke="currentColor"
         strokeWidth={2.8}
         strokeLinejoin="round"
+        strokeLinecap="round"
         initial={draw ? { pathLength: 0 } : false}
         animate={{ pathLength: 1 }}
         transition={{ delay, duration: 0.7, ease: [0.65, 0, 0.35, 1] }}

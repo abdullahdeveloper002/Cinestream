@@ -32,12 +32,12 @@ export const FAQS = [
     id: "languages",
     question: "Which languages are available?",
     answer:
-      "Every title comes with AI subtitles in more than 40 languages, and most of the catalogue is also AI-dubbed. Change the audio or subtitle language right in the player.",
+      "Every title comes with AI subtitles in more than 40 languages, and most of the catalogue is also dubbed with AI. Change the audio or subtitle language right in the player.",
   },
   {
     id: "kids",
     question: "Is CineStream good for kids?",
     answer:
-      "Kids profiles show only age-appropriate titles. Parents can set maturity ratings, lock profiles with a PIN and see what has been watched.",
+      "Kids profiles show only titles suited to their age. Parents can set maturity ratings, lock profiles with a PIN and see what has been watched.",
   },
 ];

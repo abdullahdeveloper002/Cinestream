@@ -33,7 +33,7 @@ const TITLES = {
   ],
 };
 
-const GENRES = ["Drama", "Comedy", "Adventure", "Family", "Thriller", "Sci-Fi", "Romance", "Mystery"];
+const GENRES = ["Drama", "Comedy", "Adventure", "Family", "Thriller", "Fantasy", "Romance", "Mystery"];
 
 /** Each category reuses the image pool in a different rotation so tabs feel distinct. */
 function buildCategory(id, rotation) {
