@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { CircleCheck } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
-import { EASE_OUT } from "@/shared/lib/motion";
+import { EASE_OUT, SPRING } from "@/shared/lib/motion";
 import { DashboardProvider, useDashboard } from "../context/DashboardContext";
 import { DASH_TABS, isActivePath } from "../data/navigation";
 import { Sidebar, SidebarDrawer } from "./Sidebar";
@@ -68,47 +68,85 @@ function Frame({ children }) {
   );
 }
 
-/** Phone bottom navigation (tablets and up have the sidebar). */
+/**
+ * Phone navigation, styled like the website's nav pill: a floating rounded
+ * bar whose dark "active" capsule glides between tabs. The active tab shows
+ * its name; the rest stay icon-only so four tabs fit on any phone.
+ */
 function TabBar() {
   const pathname = usePathname();
   const { myList } = useDashboard();
   return (
     <nav
       aria-label="Dashboard"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-fg/[0.06] bg-canvas/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
-        {DASH_TABS.map((tab) => {
-          const active = isActivePath(tab.href, pathname);
-          const Icon = tab.icon;
-          return (
-            <li key={tab.id}>
-              <Link
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-full w-full flex-col items-center justify-center gap-1 text-caption font-medium transition-colors",
-                  active ? "text-accent" : "text-fg/50",
-                )}
-              >
-                <span className="relative">
-                  <Icon
-                    aria-hidden
-                    className="size-5"
-                    strokeWidth={active ? 2.2 : 1.8}
-                  />
-                  {tab.count && myList.length ? (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-lemon px-1 text-center text-[0.625rem] font-bold leading-4 text-ink">
-                      {myList.length}
-                    </span>
+      <LayoutGroup id="dash-tabbar">
+        <ul className="pointer-events-auto flex items-center gap-1 rounded-full border border-fg/[0.07] bg-surface/90 p-1.5 shadow-[0_20px_50px_-18px_rgb(var(--c-shadow))] backdrop-blur-xl">
+          {DASH_TABS.map((tab) => {
+            const active = isActivePath(tab.href, pathname);
+            const Icon = tab.icon;
+            return (
+              <li key={tab.id}>
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex h-11 items-center rounded-full px-3 text-small font-medium transition-colors duration-300 min-[360px]:px-3.5",
+                    active ? "text-fg" : "text-fg/55 hover:text-fg",
+                  )}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="tabbar-active"
+                      transition={SPRING.snappy}
+                      className="absolute inset-0 rounded-full border border-fg/[0.05] bg-canvas shadow-[0_6px_18px_-8px_rgb(var(--c-shadow))]"
+                    />
                   ) : null}
-                </span>
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                  <span className="relative">
+                    <Icon
+                      aria-hidden
+                      className={cn(
+                        "size-[1.15rem] transition-colors duration-300",
+                        active && "text-accent",
+                      )}
+                      strokeWidth={active ? 2.2 : 1.9}
+                    />
+                    {tab.count && myList.length && !active ? (
+                      <span className="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-lemon px-1 text-center text-[0.6875rem] font-bold leading-4 text-ink ring-2 ring-surface">
+                        {myList.length}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="sr-only">{tab.label}</span>
+                  <AnimatePresence initial={false}>
+                    {active ? (
+                      <motion.span
+                        key="label"
+                        aria-hidden
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: "auto", opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={{ duration: 0.35, ease: EASE_OUT }}
+                        className="relative overflow-hidden whitespace-nowrap"
+                      >
+                        <span className="flex items-center gap-1.5 pl-2">
+                          {tab.label}
+                          {tab.count && myList.length ? (
+                            <span className="min-w-5 rounded-full bg-lemon px-1.5 text-center text-[0.6875rem] font-bold leading-5 text-ink">
+                              {myList.length}
+                            </span>
+                          ) : null}
+                        </span>
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </LayoutGroup>
     </nav>
   );
 }
@@ -118,7 +156,7 @@ function Toast() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-8 md:pl-(--dash-sidebar)"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-8 md:pl-(--dash-sidebar)"
     >
       <AnimatePresence>
         {toast ? (

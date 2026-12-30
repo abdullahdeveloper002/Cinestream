@@ -4,6 +4,17 @@
 /* Desktop windows with little height (laptops): auth forms tighten up. */
 @custom-variant short (@media (min-width: 64rem) and (max-height: 51.25rem));
 
+/* Invisible padding that grows a small text link's tap target to 24px+
+   without moving anything around it. */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
 /*
  * Dashboard sidebar in its icon-only state. Tablets (md to lg) always get the
  * rail; on desktop it applies once the user collapses the sidebar. Scoped to

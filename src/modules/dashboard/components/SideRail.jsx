@@ -51,7 +51,7 @@ export function WeekStats({ className }) {
           return (
             <div key={s.id} className="rounded-2xl bg-canvas px-2.5 py-3">
               <dt className="text-caption text-fg/50">{s.label}</dt>
-              <dd className="mt-1 whitespace-nowrap text-[1.125rem] font-semibold leading-tight tracking-[-0.02em]">
+              <dd className="mt-1 whitespace-nowrap text-[0.9375rem] font-semibold min-[360px]:text-[1.125rem] leading-tight tracking-[-0.02em]">
                 {s.value}
               </dd>
               <dd className="mt-1 flex items-center gap-0.5 text-caption text-fg/55">
@@ -147,7 +147,7 @@ export function ComingSoon({ className }) {
           <li key={item.id} className="flex items-center gap-3">
             <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-canvas leading-none">
               <span className="text-body font-semibold">{item.day}</span>
-              <span className="mt-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-fg/45">
+              <span className="mt-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-fg/45">
                 {item.month}
               </span>
             </span>

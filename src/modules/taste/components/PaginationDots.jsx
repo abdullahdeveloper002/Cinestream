@@ -6,7 +6,7 @@ import { SPRING } from "@/shared/lib/motion";
 /** Dots where the active one stretches into a pill. */
 export function PaginationDots({ count, active, onSelect, labels = [] }) {
   return (
-    <div className="flex items-center gap-2" role="tablist" aria-label="Choose title">
+    <div className="flex items-center" role="tablist" aria-label="Choose title">
       {Array.from({ length: count }, (_, i) => {
         const isActive = i === active;
         return (
@@ -17,7 +17,7 @@ export function PaginationDots({ count, active, onSelect, labels = [] }) {
             aria-selected={isActive}
             aria-label={labels[i] ?? `Item ${i + 1}`}
             onClick={() => onSelect(i)}
-            className="group flex h-6 items-center"
+            className="group flex h-6 items-center px-[7px]"
           >
             <motion.span
               animate={{ width: isActive ? 80 : 10 }}

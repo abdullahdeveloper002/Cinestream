@@ -70,7 +70,7 @@ export function CategoryTabs({ categories, active, onChange, panelId }) {
               onKeyDown={(e) => handleKeyDown(e, i)}
               whileTap={{ scale: 0.97 }}
               className={cn(
-                "relative z-10 h-11 min-w-0 overflow-hidden whitespace-nowrap rounded-full text-small font-semibold transition-colors duration-700 ease-out-expo md:h-16 md:text-lead",
+                "relative z-10 h-11 min-w-0 overflow-hidden whitespace-nowrap rounded-full text-caption font-semibold min-[400px]:text-small transition-colors duration-700 ease-out-expo md:h-16 md:text-lead",
                 isActive ? "text-ink" : "text-fg/55 hover:text-fg",
               )}
             >

@@ -89,7 +89,7 @@ function Notifications() {
         {open ? (
           <motion.div
             {...pop}
-            className="absolute right-0 top-[calc(100%+0.5rem)] w-[min(22rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-2xl border border-fg/[0.08] bg-surface shadow-[0_24px_60px_-20px_rgb(var(--c-shadow))]"
+            className="fixed inset-x-4 top-[4.25rem] origin-top-right sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[22rem] overflow-hidden rounded-2xl border border-fg/[0.08] bg-surface shadow-[0_24px_60px_-20px_rgb(var(--c-shadow))]"
           >
             <div className="flex items-center justify-between px-4 pb-2 pt-4">
               <p className="text-small font-semibold">Notifications</p>
@@ -101,7 +101,7 @@ function Notifications() {
                       list.map((n) => ({ ...n, unread: false })),
                     )
                   }
-                  className="text-caption font-medium text-accent hover:text-fg"
+                  className="-mr-2 h-8 rounded-lg px-2 text-caption font-medium text-accent transition-colors hover:bg-fg/[0.05] hover:text-fg"
                 >
                   Mark all as read
                 </button>

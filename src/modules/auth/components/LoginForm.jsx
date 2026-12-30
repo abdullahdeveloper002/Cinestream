@@ -152,7 +152,7 @@ export function LoginForm() {
                     <button
                       type="button"
                       onClick={() => setMode("reset")}
-                      className="text-small font-medium text-fg/55 hover:text-accent"
+                      className="hit-area text-small font-medium text-fg/55 hover:text-accent"
                     >
                       Forgot password?
                     </button>
@@ -172,7 +172,7 @@ export function LoginForm() {
               {COPY.switchPrompt}{" "}
               <Link
                 href={COPY.switchHref}
-                className="font-semibold text-accent hover:text-fg"
+                className="hit-area font-semibold text-accent hover:text-fg"
               >
                 {COPY.switchLabel}
               </Link>

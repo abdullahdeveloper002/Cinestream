@@ -183,6 +183,8 @@ export function FilterField({ value, onChange, placeholder, className }) {
   );
 }
 
+const MENU_WIDTH = 208; // matches the menu's min-w-[13rem]
+
 /**
  * Custom dropdown (listbox pattern): pill trigger, animated menu, check on
  * the chosen option. Keyboard: arrows / Home / End move, Enter or Space
@@ -192,6 +194,8 @@ export function FilterField({ value, onChange, placeholder, className }) {
 export function SortSelect({ value, onChange, options, label = "Sort by" }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // the menu opens rightwards when there is no room to its left (phones)
+  const [alignLeft, setAlignLeft] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
   const listRef = useRef(null);
@@ -206,6 +210,8 @@ export function SortSelect({ value, onChange, options, label = "Sort by" }) {
   const current = options[selectedIndex];
 
   const openMenu = (index = selectedIndex) => {
+    const r = buttonRef.current?.getBoundingClientRect();
+    setAlignLeft(!!r && r.right - MENU_WIDTH < 8);
     setActive(index);
     setOpen(true);
   };
@@ -296,7 +302,10 @@ export function SortSelect({ value, onChange, options, label = "Sort by" }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="absolute right-0 top-[calc(100%+0.5rem)] z-30 min-w-[13rem] origin-top-right rounded-2xl border border-fg/[0.08] bg-surface p-1.5 shadow-[0_24px_60px_-20px_rgb(var(--c-shadow))] outline-none"
+            className={cn(
+              "absolute top-[calc(100%+0.5rem)] z-30 min-w-[13rem] rounded-2xl border border-fg/[0.08] bg-surface p-1.5 shadow-[0_24px_60px_-20px_rgb(var(--c-shadow))] outline-none",
+              alignLeft ? "left-0 origin-top-left" : "right-0 origin-top-right",
+            )}
           >
             <li
               aria-hidden
@@ -411,4 +420,4 @@ export const rowList = "grid grid-cols-[minmax(0,1fr)] gap-2.5";
 
 /** Responsive poster grid: column count follows the space the sidebar leaves. */
 export const posterGrid =
-  "grid grid-cols-[repeat(auto-fill,minmax(9.25rem,1fr))] gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]";
+  "grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]";

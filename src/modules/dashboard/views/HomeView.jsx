@@ -68,7 +68,7 @@ export function HomeView() {
           animate="visible"
           custom={3}
           aria-label="Your activity"
-          className="grid content-start gap-4 max-xl:order-3 md:grid-cols-2 xl:sticky xl:top-22 xl:grid-cols-1 xl:self-start"
+          className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 max-xl:order-3 md:grid-cols-2 xl:sticky xl:top-22 xl:grid-cols-1 xl:self-start"
         >
           <WeekStats className="md:col-span-2 xl:col-span-1" />
           <UpNext />
@@ -86,7 +86,9 @@ function Reveal({ children, className }) {
       variants={rise}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      // "some" + a margin, not a ratio: a tall section on a short phone can
+      // never show 15% of itself at once, so a ratio would never fire
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
     >
       {children}
     </motion.div>

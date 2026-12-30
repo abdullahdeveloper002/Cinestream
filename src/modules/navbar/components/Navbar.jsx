@@ -39,7 +39,7 @@ export function Navbar({ active, onSelect }) {
             e.preventDefault();
             scrollTo(0);
           }}
-          className="flex shrink-0 text-[1.2rem] md:w-44 md:text-[1.3rem] lg:w-48 xl:w-[17rem]"
+          className="hit-area flex shrink-0 text-[1.2rem] md:w-44 md:text-[1.3rem] lg:w-48 xl:w-[17rem]"
         >
           {/* Placeholder keeps layout stable until the splash hands the logo over. */}
           {revealed ? (

@@ -181,14 +181,14 @@ export function SignupForm({ plan }) {
             By continuing you agree to our{" "}
             <Link
               href="/#faq"
-              className="text-fg/70 underline-offset-2 hover:text-accent"
+              className="hit-area text-fg/70 underline-offset-2 hover:text-accent"
             >
               Terms
             </Link>{" "}
             and{" "}
             <Link
               href="/#faq"
-              className="text-fg/70 underline-offset-2 hover:text-accent"
+              className="hit-area text-fg/70 underline-offset-2 hover:text-accent"
             >
               Privacy Policy
             </Link>
@@ -204,7 +204,7 @@ export function SignupForm({ plan }) {
         {COPY.switchPrompt}{" "}
         <Link
           href={COPY.switchHref}
-          className="font-semibold text-accent hover:text-fg"
+          className="hit-area font-semibold text-accent hover:text-fg"
         >
           {COPY.switchLabel}
         </Link>

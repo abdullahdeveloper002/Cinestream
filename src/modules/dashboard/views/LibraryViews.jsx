@@ -103,7 +103,7 @@ export function ContinueView() {
         </div>
         <aside
           aria-label="Your activity"
-          className="grid content-start gap-4 md:grid-cols-2 xl:sticky xl:top-22 xl:grid-cols-1 xl:self-start"
+          className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 md:grid-cols-2 xl:sticky xl:top-22 xl:grid-cols-1 xl:self-start"
         >
           <UpNext />
           <WeekStats />
@@ -214,7 +214,7 @@ function ReleaseCard({ item }) {
           <span className="text-[1.125rem] font-semibold tracking-[-0.02em]">
             {item.day}
           </span>
-          <span className="mt-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-white/70">
+          <span className="mt-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-white/70">
             {item.month}
           </span>
         </span>
@@ -248,7 +248,7 @@ function ReleaseRow({ item }) {
         <span className="mt-1 text-[1.5rem] font-semibold tracking-[-0.03em]">
           {item.day}
         </span>
-        <span className="mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-fg/45">
+        <span className="mt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-fg/45">
           {item.month}
         </span>
       </span>
