@@ -13,7 +13,10 @@ const outfit = Outfit({
 });
 
 export const metadata = {
-  title: `${siteConfig.name} — ${siteConfig.tagline}`,
+  title: {
+    default: `${siteConfig.name} · ${siteConfig.tagline}`,
+    template: `%s · ${siteConfig.name}`,
+  },
   description: siteConfig.description,
 };
 

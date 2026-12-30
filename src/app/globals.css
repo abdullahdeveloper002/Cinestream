@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+/* Desktop windows with little height (laptops): auth forms tighten up. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 51.25rem));
+
 /* ------------------------------------------------------------------ */
 /*  Theme palettes                                                     */
 /*  Semantic colours are CSS variables so the theme switch is a single */
@@ -92,6 +95,16 @@
     scrollbar-gutter: stable;
   }
 
+  /* Auth pages fit one screen on desktop and never show a scrollbar
+     (phones and short windows can still scroll, just without the bar). */
+  html:has(.auth-shell) {
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+  html:has(.auth-shell)::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Smoothness: colour changes on interactive elements always ease.
      (Transforms and opacity are left to Framer Motion, never CSS.) */
   a,
@@ -138,6 +151,21 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  /* Browser autofill paints inputs light blue; keep them on the field's own
+     colour (an inset shadow covers the paint, the long transition stops the
+     flash) with the theme's text colour. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  input:autofill {
+    -webkit-text-fill-color: var(--color-fg);
+    caret-color: var(--color-fg);
+    -webkit-box-shadow: 0 0 0 100vmax var(--field-bg, var(--color-surface)) inset;
+    box-shadow: 0 0 0 100vmax var(--field-bg, var(--color-surface)) inset;
+    transition: background-color 600000s 0s, color 600000s 0s;
   }
 
   html.is-locked,

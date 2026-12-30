@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { BrandLogo } from "@/shared/components/brand/BrandLogo";
 import { GrowButton } from "@/shared/components/ui/GrowButton";
@@ -23,6 +24,7 @@ export const NAV_TIMING = { pill: 0.15, search: 1.0, login: 1.1 };
 
 /** The in-flow header at the top of the hero. */
 export function Navbar({ active, onSelect }) {
+  const router = useRouter();
   const { revealed, done } = useIntro();
   const { scrollTo } = useSmoothScroll();
 
@@ -77,6 +79,7 @@ export function Navbar({ active, onSelect }) {
             <GrowButton
               label="Login"
               variant="dark"
+              onClick={() => router.push("/login")}
               play={revealed}
               delay={NAV_TIMING.login}
               buttonClassName="h-14 w-32 px-0 font-medium"

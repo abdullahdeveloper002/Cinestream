@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -210,14 +211,14 @@ export function MobileMenu({ active, onSelect, className, buttonClassName = "siz
                   {/* footer */}
                   <motion.div variants={item} className="space-y-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
                     <AppearanceRow />
-                    <a
-                      href="#newsletter"
-                      onClick={(e) => go(e, "#newsletter")}
+                    <Link
+                      href="/login"
+                      onClick={close}
                       className="bubble flex h-14 items-center justify-center gap-2 rounded-2xl bg-lemon text-body font-semibold text-ink [--bubble-fill:var(--color-fg)] [--bubble-text:var(--color-canvas)]"
                     >
                       <LogIn aria-hidden className="size-[1.1rem]" />
                       Login
-                    </a>
+                    </Link>
                   </motion.div>
                 </motion.aside>
               </motion.div>

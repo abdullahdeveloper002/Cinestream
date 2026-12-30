@@ -95,7 +95,7 @@ export function PlanCard({ plan, billing }) {
         </motion.ul>
 
         <Button
-          href="#newsletter"
+          href={`/signup?plan=${plan.id}`}
           variant={featured ? "ink" : "outline"}
           size="lg"
           className="mt-8 w-full"
