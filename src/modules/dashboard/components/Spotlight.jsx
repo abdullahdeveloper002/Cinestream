@@ -14,8 +14,8 @@ const INTERVAL = 8000;
 
 /**
  * The dashboard's lead banner: rotating key art on the site's bent-screen
- * surface, title + meta + actions on the left, and a thumbnail switcher
- * (with a timer bar) bottom right. Pauses while hovered.
+ * surface, title + meta + actions on the left, and position dots top
+ * right. Pauses while hovered.
  */
 export function Spotlight() {
   const [index, setIndex] = useState(0);
@@ -139,59 +139,9 @@ export function Spotlight() {
           </AnimatePresence>
         </div>
 
-        {/* switcher */}
+        {/* slide position */}
         <div
-          className="absolute right-6 top-8 hidden gap-2 md:flex lg:right-9 lg:top-9"
-          role="tablist"
-          aria-label="Choose a title"
-        >
-          {SPOTLIGHT.map((s, i) => {
-            const active = i === index;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={s.title}
-                onClick={() => setIndex(i)}
-                className={cn(
-                  "group relative h-12 w-20 overflow-hidden rounded-lg ring-2 transition-[box-shadow,opacity] duration-300 2xl:h-14 2xl:w-24",
-                  active
-                    ? "ring-lemon"
-                    : "opacity-60 ring-white/0 hover:opacity-100",
-                )}
-              >
-                <Image
-                  src={s.art}
-                  alt=""
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
-                <span className="absolute inset-x-0 bottom-0 h-1 bg-black/40">
-                  {active ? (
-                    <motion.span
-                      key={`${s.id}-${paused}`}
-                      className="block h-full bg-lemon"
-                      style={{ originX: 0 }}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: paused || reduceMotion ? 0 : 1 }}
-                      transition={{
-                        duration: paused ? 0 : INTERVAL / 1000,
-                        ease: "linear",
-                      }}
-                    />
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* dots on phones */}
-        <div
-          className="absolute right-6 top-7 flex gap-1.5 md:hidden"
+          className="absolute right-6 top-7 flex gap-1.5 sm:right-9 sm:top-9"
           aria-hidden
         >
           {SPOTLIGHT.map((s, i) => (

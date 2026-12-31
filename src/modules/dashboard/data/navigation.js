@@ -5,6 +5,7 @@ import {
   Compass,
   History,
   House,
+  Popcorn,
   Smile,
   Tv,
 } from "lucide-react";
@@ -28,6 +29,12 @@ export const DASH_MENU = [
     href: `${DASH_ROOT}/movies`,
   },
   { id: "anime", label: "Anime", icon: Smile, href: `${DASH_ROOT}/anime` },
+  {
+    id: "free-movies",
+    label: "Free movies",
+    icon: Popcorn,
+    href: `${DASH_ROOT}/free-movies`,
+  },
 ];
 
 /** Sidebar "Library" group. `count` shows the My List badge. */

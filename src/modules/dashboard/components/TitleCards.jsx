@@ -109,7 +109,7 @@ export function ProgressCard({ item, className }) {
 /** Tall poster with an outlined rank numeral behind it: Top 10. */
 export function RankCard({ item, rank }) {
   return (
-    <article className="group relative flex shrink-0 snap-start items-end">
+    <article className="group relative flex shrink-0 snap-start items-end overflow-y-clip">
       <span
         aria-hidden
         className="-mr-5 select-none pl-2 text-[clamp(6rem,9vw,8.5rem)] font-extrabold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:2px_color-mix(in_oklab,var(--color-fg)_28%,transparent)]"

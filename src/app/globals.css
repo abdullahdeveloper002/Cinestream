@@ -304,3 +304,72 @@
     display: none;
   }
 }
+
+/*
+ * Video player sliders (seek + volume). Native <input type="range"> for
+ * free keyboard and screen-reader support, restyled: a thin track that
+ * shows played (--fill) and buffered (--buffer) and a lemon thumb that
+ * appears on hover / focus. The player is always on black, so the colours
+ * are fixed rather than themed.
+ */
+@utility player-range {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+  --track: 4px;
+  --thumb: 0;
+  --track-bg: linear-gradient(
+    to right,
+    #fcf6a1 0 var(--fill, 0%),
+    rgb(255 255 255 / 0.4) var(--fill, 0%) var(--buffer, 0%),
+    rgb(255 255 255 / 0.18) var(--buffer, 0%) 100%
+  );
+
+  &::-webkit-slider-runnable-track {
+    height: var(--track);
+    border-radius: 999px;
+    background: var(--track-bg);
+    transition: height 0.2s;
+  }
+  &::-moz-range-track {
+    height: var(--track);
+    border-radius: 999px;
+    background: var(--track-bg);
+  }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: calc((var(--track) - 14px) / 2);
+    border-radius: 50%;
+    background: #fcf6a1;
+    box-shadow: 0 0 0 4px rgb(0 0 0 / 0.25);
+    transform: scale(var(--thumb));
+    transition: transform 0.2s;
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: #fcf6a1;
+    transform: scale(var(--thumb));
+    transition: transform 0.2s;
+  }
+  &:hover,
+  &:focus-visible,
+  &:active {
+    --track: 6px;
+    --thumb: 1;
+  }
+  &:focus-visible {
+    outline: 2px solid #fcf6a1;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}

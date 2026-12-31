@@ -110,3 +110,37 @@ cropped and resized for each slot (16:9 hero, 2:3 posters, 1:1 tiles), and
 the required credit is shown in the footer (`MEDIA_CREDIT`). Every image is referenced through
 `src/shared/data/media.js`, so replace files or paths there and every
 section updates.
+
+## Real movies (TMDB) and free films
+
+**Movies page with real data.** `/dashboard/movies` shows live films from
+[The Movie Database](https://www.themoviedb.org): trending, in cinemas,
+popular, top rated and upcoming, plus search, a detail page per film
+(`/dashboard/movies/[id]`: cast, trailer, similar titles) and official
+YouTube trailers.
+
+1. Create a free account at themoviedb.org, then go to
+   *Settings → API* and request an API key (choose "Developer", personal use).
+2. Create `.env.local` in the project root (it is git-ignored) with **one** of:
+
+   ```bash
+   TMDB_API_KEY=your_v3_api_key
+   # or
+   TMDB_READ_ACCESS_TOKEN=your_v4_read_access_token
+   ```
+
+3. Restart `npm run dev`.
+
+Without a key the page falls back to the built-in catalogue (and shows a
+setup hint in development). The key stays on the server: pages call
+`src/modules/tmdb/lib/tmdb.js`, and search goes through
+`/api/tmdb/search`. TMDB's free API is for non-commercial use, and its
+terms ask apps to credit TMDB (logo plus "This product uses the TMDB API
+but is not endorsed or certified by TMDB") somewhere visible.
+
+**Free full-length films.** `/dashboard/free-movies` streams the Blender
+Foundation open movies (Sintel, Big Buck Bunny, Tears of Steel, Elephants
+Dream), which are licensed Creative Commons Attribution, from the Internet
+Archive. The player (`src/modules/watch/components/VideoPlayer.jsx`) has
+custom controls, keyboard shortcuts, picture in picture, playback speed,
+and remembers where you stopped.
