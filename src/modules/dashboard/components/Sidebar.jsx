@@ -8,9 +8,8 @@ import {
   ChevronsUpDown,
   CircleHelp,
   CreditCard,
+  ChevronsLeft,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   X,
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
@@ -89,10 +88,10 @@ export function Sidebar() {
               "rail:absolute rail:left-3 rail:h-10 rail:w-12 rail:bg-surface rail:opacity-0 rail:group-hover/head:opacity-100 rail:focus-visible:opacity-100",
             )}
           >
-            <PanelLeftClose aria-hidden className="size-[1.125rem] rail:hidden" />
-            <PanelLeftOpen
+            {/* « when open; turns to » when collapsed */}
+            <ChevronsLeft
               aria-hidden
-              className="hidden size-[1.125rem] rail:block"
+              className="size-[1.125rem] transition-transform duration-500 ease-out-expo rail:rotate-180"
             />
           </button>
         }
